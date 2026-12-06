@@ -1,1 +1,3976 @@
-# tcl_listadeprecios
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Listas de Precios TCL WhatsApp • Tucocel C.A.</title>
+
+<!-- Firebase Compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+<style>
+  :root {
+    --bg-main: #040812;
+    --bg-card: #0e1628;
+    --bg-card-hover: #142038;
+    --bg-glass: rgba(10, 17, 32, 0.96);
+    --border: rgba(148, 163, 184, 0.16);
+    --border-active: rgba(6, 182, 212, 0.5);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-cyan: #06b6d4;
+    --accent-blue: #3b82f6;
+    --accent-violet: #8b5cf6;
+    --accent-green: #10b981;
+    --accent-red: #ef4444;
+    --accent-amber: #f59e0b;
+    --whatsapp: #25d366;
+    --radius: 14px;
+    --shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.65);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.2) 0%, transparent 55%),
+      radial-gradient(circle at 100% 30%, rgba(6, 182, 212, 0.12) 0%, transparent 45%),
+      var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ==================== AUTH / LOGIN SCREEN ==================== */
+  .auth-screen {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 14px 16px;
+  }
+
+  .auth-screen.hidden {
+    display: none;
+  }
+
+  .auth-center {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .auth-brand-header {
+    text-align: center;
+    padding: 4px 0 2px;
+  }
+
+  .auth-logo-ring {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 10px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #06b6d4, #2563eb, #7c3aed);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 0 28px rgba(6, 182, 212, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .auth-brand-header h1 {
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    background: linear-gradient(90deg, #ffffff, #67e8f9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 3px;
+  }
+
+  .auth-brand-header .sub {
+    font-size: 0.72rem;
+    color: var(--accent-cyan);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cloud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+
+  .cloud-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+
+  .auth-card {
+    background: rgba(14, 22, 40, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  }
+
+  .auth-card.master-card {
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+
+  .auth-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .auth-card-title h2 {
+    font-size: 0.96rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .auth-card-desc {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    line-height: 1.35;
+  }
+
+  .secret-input-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .secret-input-wrap input {
+    width: 100%;
+    background: #060b16;
+    border: 1px solid var(--border-active);
+    color: #fff;
+    padding: 11px 42px 11px 12px;
+    border-radius: 11px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    outline: none;
+  }
+
+  .secret-input-wrap input.key-center {
+    text-align: center;
+    letter-spacing: 0.08em;
+    padding-left: 42px;
+  }
+
+  .secret-input-wrap input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.18);
+  }
+
+  .eye-toggle-btn {
+    position: absolute;
+    right: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: var(--text-secondary);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+  }
+
+  .auth-error {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: none;
+    line-height: 1.35;
+  }
+
+  .register-card {
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+
+  /* ==================== APP SHELL ==================== */
+  .app-shell {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-bottom: 78px;
+  }
+
+  .app-shell.active {
+    display: flex;
+  }
+
+  /* ==================== TOP BAR ==================== */
+  .topbar {
+    background: var(--bg-glass);
+    border-bottom: 1px solid var(--border);
+    padding: 10px;
+    width: 100%;
+  }
+
+  .topbar-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .top-row-1 {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .top-row-1 {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand-title h1 {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-title p {
+    font-size: 0.66rem;
+    color: var(--accent-cyan);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-right-pills {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    background: rgba(6, 11, 22, 0.75);
+    border: 1px solid var(--border);
+    padding: 5px 8px;
+    border-radius: 9px;
+  }
+
+  @media (min-width: 768px) {
+    .top-right-pills {
+      width: auto;
+      background: transparent;
+      border: none;
+      padding: 0;
+      flex-shrink: 0;
+    }
+  }
+
+  .license-pill {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 5px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .btn-master {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #111827;
+    font-weight: 900;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .btn-logout {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Business Info Banner Card */
+  .business-info-banner {
+    background: linear-gradient(90deg, rgba(14, 22, 40, 0.96), rgba(19, 32, 58, 0.96));
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 11px;
+    padding: 8px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .business-info-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .biz-name-line {
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #fff;
+    word-break: break-word;
+  }
+
+  .biz-meta-line {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    word-break: break-word;
+  }
+
+  .biz-phones-line {
+    font-size: 0.7rem;
+    color: #38bdf8;
+    font-weight: 700;
+    word-break: break-word;
+  }
+
+  /* Currency & Margin Panel */
+  .currency-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: rgba(14, 22, 40, 0.95);
+    border: 1px solid var(--border-active);
+    padding: 7px 8px;
+    border-radius: 10px;
+    width: 100%;
+  }
+
+  .currency-panel.client-mode-panel {
+    grid-template-columns: auto 1fr;
+  }
+
+  @media (min-width: 768px) {
+    .currency-panel {
+      grid-template-columns: auto auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+  }
+
+  .rate-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .rate-group label {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .rate-input {
+    width: 74px;
+    min-width: 0;
+    background: #060b16;
+    border: 1px solid var(--accent-cyan);
+    color: #fff;
+    padding: 4px 6px;
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    text-align: right;
+    outline: none;
+  }
+
+  .profit-input {
+    width: 62px;
+    min-width: 0;
+    background: #060b16;
+    border: 1px solid var(--accent-green);
+    color: #6ee7b7;
+    padding: 4px 6px;
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    text-align: right;
+    outline: none;
+  }
+
+  .select-control {
+    background: #060b16;
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 5px 7px;
+    border-radius: 7px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    outline: none;
+    width: 100%;
+  }
+
+  .currency-mode-wrap {
+    grid-column: span 2;
+  }
+
+  .currency-panel.client-mode-panel .currency-mode-wrap {
+    grid-column: auto;
+  }
+
+  @media (min-width: 768px) {
+    .currency-mode-wrap {
+      grid-column: auto;
+      justify-self: end;
+      width: 165px;
+    }
+  }
+
+  /* Modern Action Buttons */
+  .action-buttons-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .action-buttons-wrap {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 6px;
+    }
+  }
+
+  .action-buttons-top {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .action-buttons-bottom {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 9px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.12s ease;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-inject {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    color: #fff;
+  }
+
+  .btn-violet {
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    color: #fff;
+  }
+
+  .btn-whatsapp {
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    color: #fff;
+  }
+
+  .btn-wa-business {
+    background: linear-gradient(135deg, #0d9488, #0f766e);
+    color: #fff;
+  }
+
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+  }
+
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+  }
+
+  .btn-amber {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff;
+  }
+
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 0.71rem;
+    border-radius: 8px;
+  }
+
+  /* ==================== MAIN LAYOUT ==================== */
+  .container {
+    max-width: 1360px;
+    margin: 10px auto;
+    padding: 0 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+    flex: 1;
+  }
+
+  @media (min-width: 1024px) {
+    .container {
+      grid-template-columns: minmax(0, 1fr) 390px;
+      padding: 0 16px;
+      align-items: start;
+    }
+  }
+
+  .vitrina-alert-banner {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    border-radius: 11px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    font-size: 0.76rem;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .vitrina-alert-banner.show {
+    display: flex;
+  }
+
+  .new-items-banner {
+    background: rgba(6, 182, 212, 0.16);
+    border: 1px solid rgba(6, 182, 212, 0.48);
+    color: #a5f3fc;
+    border-radius: 11px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    font-size: 0.76rem;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .new-items-banner.show {
+    display: flex;
+  }
+
+  /* Stats Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin-bottom: 10px;
+    width: 100%;
+  }
+
+  .stats-grid.client-stats {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  @media (min-width: 520px) {
+    .stats-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .stats-grid.client-stats {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 2px;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .stat-card.active-filter {
+    border-color: var(--accent-cyan);
+    background: var(--bg-card-hover);
+  }
+
+  .stat-label {
+    font-size: 0.57rem;
+    color: var(--text-secondary);
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .stat-value {
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+  }
+
+  .search-box input {
+    width: 100%;
+    background: #060b16;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 8px 10px 8px 30px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    outline: none;
+  }
+
+  .search-box input:focus {
+    border-color: var(--accent-cyan);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+
+  .category-pills {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 5px;
+    padding-bottom: 3px;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+
+  .category-pills::-webkit-scrollbar {
+    height: 3px;
+  }
+
+  .category-pills::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.3);
+    border-radius: 999px;
+  }
+
+  .cat-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .cat-pill.active {
+    background: rgba(6, 182, 212, 0.22);
+    border-color: var(--accent-cyan);
+    color: #fff;
+  }
+
+  /* ==================== ACCORDION BRAND CARDS ==================== */
+  .category-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 9px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    width: 100%;
+  }
+
+  .category-header {
+    background: linear-gradient(90deg, rgba(24, 36, 62, 0.95), rgba(14, 22, 40, 0.95));
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .category-section.is-open .category-header {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cat-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .cat-chevron {
+    font-size: 0.76rem;
+    color: var(--accent-cyan);
+    transition: transform 0.2s ease;
+    display: inline-block;
+    width: 13px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .category-section.is-open .cat-chevron {
+    transform: rotate(90deg);
+  }
+
+  .cat-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .cat-name-block {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cat-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cat-name {
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cat-count {
+    font-size: 0.68rem;
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--text-secondary);
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .cat-hint {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .cat-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .item-list {
+    display: none;
+    flex-direction: column;
+  }
+
+  .category-section.is-open .item-list {
+    display: flex;
+  }
+
+  .item-row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 11px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    width: 100%;
+  }
+
+  .item-row:last-child {
+    border-bottom: none;
+  }
+
+  .item-row.hidden-item {
+    opacity: 0.45;
+  }
+
+  .item-row.vitrina-highlight {
+    background: rgba(16, 185, 129, 0.05);
+    border-left: 3px solid var(--accent-green);
+  }
+
+  .item-row.new-highlight {
+    background: rgba(6, 182, 212, 0.07);
+    border-left: 3px solid var(--accent-cyan);
+  }
+
+  .item-name-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .item-name {
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--text-primary);
+    word-break: break-word;
+  }
+
+  .badge {
+    font-size: 0.64rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .badge-up {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.38);
+  }
+
+  .badge-down {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.38);
+  }
+
+  .badge-new {
+    background: rgba(56, 189, 248, 0.22);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.48);
+  }
+
+  .badge-vitrina {
+    background: rgba(16, 185, 129, 0.22);
+    color: #a7f3d0;
+    border: 1px solid rgba(16, 185, 129, 0.48);
+  }
+
+  .badge-agotado {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.38);
+  }
+
+  .item-sub {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .item-controls-inline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .price-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .usd-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .usd-prefix {
+    position: absolute;
+    left: 7px;
+    color: var(--accent-green);
+    font-weight: 800;
+    font-size: 0.8rem;
+    pointer-events: none;
+  }
+
+  .price-input {
+    width: 74px;
+    background: #060b16;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 5px 6px 5px 18px;
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    text-align: right;
+    outline: none;
+  }
+
+  .price-input:focus {
+    border-color: var(--accent-cyan);
+  }
+
+  .cop-tag {
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.24);
+    padding: 4px 7px;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
+
+  .cop-tag.agotado-tag {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+
+  .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: auto;
+  }
+
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    color: var(--text-secondary);
+    width: 29px;
+    height: 29px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.84rem;
+  }
+
+  .icon-btn.vitrina-active {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: var(--accent-green);
+    color: #6ee7b7;
+  }
+
+  /* ==================== WHATSAPP PREVIEW ==================== */
+  .whatsapp-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(37, 211, 102, 0.35);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .whatsapp-card {
+      position: sticky;
+      top: 14px;
+    }
+  }
+
+  .wa-header {
+    background: linear-gradient(135deg, #075e54, #128c7e);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wa-header h2 {
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  .wa-controls {
+    padding: 9px 11px;
+    background: rgba(6, 11, 22, 0.65);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .wa-control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+  }
+
+  .wa-preview-bg {
+    background-color: #0b141a;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+    background-size: 18px 18px;
+    padding: 10px;
+    max-height: 410px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  .wa-bubble {
+    background: #005c4b;
+    color: #e9edef;
+    padding: 10px 12px;
+    border-radius: 12px 12px 2px 12px;
+    font-size: 0.78rem;
+    line-height: 1.44;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
+  }
+
+  .wa-footer-actions {
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* ==================== CORPORATE FOOTER (LOGIN + APP) ==================== */
+  .corporate-footer {
+    width: 100%;
+    max-width: 1360px;
+    margin: 18px auto 0;
+    padding: 14px 12px;
+    text-align: center;
+    border-top: 1px solid rgba(56, 189, 248, 0.2);
+    background: rgba(6, 11, 22, 0.75);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .corporate-footer strong {
+    color: #fff;
+  }
+
+  .support-wa-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    background: rgba(37, 211, 102, 0.14);
+    border: 1px solid rgba(37, 211, 102, 0.45);
+    color: #6ee7b7;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.75rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .support-wa-link:hover {
+    background: rgba(37, 211, 102, 0.25);
+    color: #fff;
+  }
+
+  /* Mobile Bottom Bar */
+  .mobile-bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: rgba(8, 14, 28, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-active);
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 6px;
+    z-index: 60;
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-bottom-bar {
+      display: none;
+    }
+  }
+
+  /* ==================== MODALS ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 12px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: #0e1628;
+    border: 1px solid var(--border-active);
+    border-radius: 15px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+  }
+
+  .modal h3 {
+    font-size: 0.96rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .form-group {
+    margin-bottom: 10px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .form-control {
+    width: 100%;
+    background: #060b16;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    outline: none;
+  }
+
+  .form-control:focus {
+    border-color: var(--accent-cyan);
+  }
+
+  .sheet-trigger-box {
+    width: 100%;
+    background: #060b16;
+    border: 1px dashed rgba(56, 189, 248, 0.55);
+    color: #e2e8f0;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .sheet-trigger-preview {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sheet-trigger-badge {
+    background: rgba(6, 182, 212, 0.2);
+    color: #38bdf8;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  /* Vitrina Alert Popup List */
+  .vitrina-popup-item {
+    background: #060b16;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 7px;
+    font-size: 0.78rem;
+  }
+
+  /* Master Panel Accordions & Cards */
+  .master-box {
+    background: #060b16;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .master-acc-header {
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .master-acc-body {
+    display: none;
+    padding: 10px;
+    border-top: 1px solid var(--border);
+    max-height: 260px;
+    overflow-y: auto;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .master-box.open .master-acc-body {
+    display: flex;
+  }
+
+  .client-card {
+    background: #0e1628;
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 10px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .client-card.suspended {
+    border-color: rgba(239, 68, 68, 0.45);
+    opacity: 0.78;
+  }
+
+  .client-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .client-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
+  }
+
+  /* Clean White Sheet Modal */
+  .modal-white-sheet {
+    background: #ffffff;
+    color: #0f172a;
+    border: none;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 680px;
+    height: 85vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  .modal-white-sheet h3 {
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+
+  .sheet-subtitle {
+    font-size: 0.76rem;
+    color: #475569;
+    margin-bottom: 8px;
+  }
+
+  .inject-margin-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 7px 10px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .inject-margin-bar input {
+    width: 78px;
+    padding: 5px 8px;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-weight: 800;
+    text-align: right;
+    color: #0f172a;
+    background: #fff;
+  }
+
+  .white-textarea {
+    flex: 1;
+    width: 100%;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 0.94rem;
+    line-height: 1.52;
+    color: #0f172a;
+    resize: none;
+    outline: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .white-textarea:focus {
+    border-color: #0284c7;
+    background: #ffffff;
+  }
+
+  .sheet-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-90px);
+    background: #10b981;
+    color: #052e16;
+    font-weight: 800;
+    padding: 9px 16px;
+    border-radius: 999px;
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.45);
+    z-index: 99999;
+    transition: transform 0.22s ease;
+    font-size: 0.78rem;
+    max-width: 92vw;
+    text-align: center;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+  <!-- ==================== 1. LOGIN & REGISTRATION SCREEN ==================== -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-center">
+      <div class="auth-brand-header">
+        <div class="auth-logo-ring">⚡</div>
+        <h1>Listas de Precios TCL WhatsApp</h1>
+        <div class="sub">Sistema Inteligente de Precios • Cloud</div>
+        <div class="cloud-pill">
+          <span class="cloud-dot" id="authCloudDot"></span>
+          <span id="authCloudStatus">Conectado a Firebase Cloud</span>
+        </div>
+      </div>
+
+      <!-- CLIENT ACCESS CARD -->
+      <div class="auth-card" id="clientLoginCard">
+        <div class="auth-card-title">
+          <span style="font-size:1.15rem;">🔑</span>
+          <h2 style="color:#38bdf8;">Acceso al Cliente</h2>
+        </div>
+        <p class="auth-card-desc">Ingresa tu <strong>Key asignada</strong> para abrir tu panel de precios e inventario (máx. 2 dispositivos por suscripción anual).</p>
+
+        <div class="secret-input-wrap">
+          <input type="password" id="clientKeyInput" class="key-center" placeholder="CLIENTETCL-0001" autocomplete="off" onkeydown="if(event.key==='Enter') loginAsClient()" />
+          <button type="button" class="eye-toggle-btn" onclick="toggleEye('clientKeyInput', this)" title="Mostrar / Ocultar">👁️</button>
+        </div>
+
+        <div class="auth-error" id="clientLoginError">❌ Key inválida, vencida o límite de 2 equipos alcanzado.</div>
+
+        <button class="btn btn-whatsapp" style="width:100%; padding:11px; font-size:0.88rem;" onclick="loginAsClient()">
+          🔓 Acceder al Sistema
+        </button>
+
+        <div style="text-align:center; margin-top:10px;">
+          <button type="button" onclick="toggleRegisterMode(true)" style="background:none; border:none; color:#6ee7b7; font-size:0.75rem; font-weight:700; text-decoration:underline; cursor:pointer;">
+            📝 ¿Aún no tienes Key? Solicitar Registro Aquí
+          </button>
+        </div>
+      </div>
+
+      <!-- CLIENT REGISTRATION FORM CARD -->
+      <div class="auth-card register-card" id="clientRegisterCard" style="display:none;">
+        <div class="auth-card-title">
+          <span style="font-size:1.15rem;">📝</span>
+          <h2 style="color:#34d399;">Solicitud de Activación (365 Días)</h2>
+        </div>
+        <p class="auth-card-desc">Completa tus datos para registrarte y enviarnos tu solicitud de activación por WhatsApp.</p>
+
+        <div class="form-group">
+          <label>Nombre y Apellido / Nombre de Tienda *</label>
+          <input type="text" id="regNameInput" class="form-control" placeholder="Ej. Inversiones Móvil / Carlos Pérez" />
+        </div>
+        <div class="form-group">
+          <label>Teléfono WhatsApp *</label>
+          <input type="tel" id="regPhoneInput" class="form-control" placeholder="Ej. 0414-0000000" />
+        </div>
+        <div class="form-group">
+          <label>Dirección / Ciudad *</label>
+          <input type="text" id="regAddressInput" class="form-control" placeholder="Ej. San Cristóbal, Táchira" />
+        </div>
+
+        <button class="btn btn-whatsapp" style="width:100%; padding:11px; font-size:0.86rem; margin-top:4px;" onclick="submitClientRegistration()">
+          🚀 Enviar Solicitud y Notificar por WhatsApp
+        </button>
+
+        <div style="text-align:center; margin-top:10px;">
+          <button type="button" onclick="toggleRegisterMode(false)" style="background:none; border:none; color:#94a3b8; font-size:0.74rem; font-weight:700; cursor:pointer;">
+            ← Volver a Ingresar con mi Key
+          </button>
+        </div>
+      </div>
+
+      <!-- MASTER ACCESS CARD -->
+      <div class="auth-card master-card">
+        <div class="auth-card-title">
+          <span style="font-size:1.05rem;">👑</span>
+          <h2 style="color:#fbbf24;">Acceso Máster / Proveedor</h2>
+        </div>
+        <p class="auth-card-desc">Panel privado de administración, inventario maestro y gestión de licencias.</p>
+
+        <div class="secret-input-wrap">
+          <input type="password" id="masterLoginInput" class="key-center" placeholder="Contraseña Máster..." autocomplete="off" onkeydown="if(event.key==='Enter') loginAsMaster()" />
+          <button type="button" class="eye-toggle-btn" onclick="toggleEye('masterLoginInput', this)" title="Mostrar / Ocultar">👁️</button>
+        </div>
+
+        <div class="auth-error" id="masterLoginError">⛔ Contraseña Máster incorrecta.</div>
+
+        <button class="btn btn-amber" style="width:100%; padding:10px; font-size:0.85rem;" onclick="loginAsMaster()">
+          🛡️ Ingresar como Máster
+        </button>
+      </div>
+    </div>
+
+    <footer class="corporate-footer">
+      <div>Sistema desarrollado por <strong>Tucocel C.A.</strong> (RIF: <strong>J-313788376</strong>) y <strong>PublionlineMK</strong>, agencia de publicidad de Tucocel.</div>
+      <a class="support-wa-link" onclick="openSupportWhatsApp()">
+        💬 Soporte y Contacto: <strong>0414-7357549</strong>
+      </a>
+    </footer>
+  </section>
+
+  <!-- ==================== 2. MAIN APPLICATION SHELL ==================== -->
+  <div class="app-shell" id="appShell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="top-row-1">
+          <div class="brand-logo">
+            <div class="logo-badge">⚡</div>
+            <div class="brand-title">
+              <h1>Listas de Precios TCL WhatsApp</h1>
+              <p id="liveClockDisplay">Sincronizado con la nube...</p>
+            </div>
+          </div>
+
+          <div class="top-right-pills">
+            <span class="license-pill" id="sessionStatusBadge">👑 Modo Máster</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button class="btn-master" id="topMasterBtn" onclick="openMasterPanel()" style="display:none;">👑 Panel Clientes</button>
+              <button class="btn-logout" onclick="logoutSession()" title="Cerrar Sesión">🚪 Salir</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Business Card Banner -->
+        <div class="business-info-banner">
+          <div class="business-info-lines">
+            <div class="biz-name-line" id="bizBannerName">TUCOCEL C.A.</div>
+            <div class="biz-meta-line" id="bizBannerAddress"></div>
+            <div class="biz-phones-line" id="bizBannerPhones"></div>
+          </div>
+          <button class="icon-btn" title="Editar Datos de Tienda" onclick="openStoreModal()">✏️</button>
+        </div>
+
+        <!-- Tasa COP + Ganancia +$ (Solo Máster) + Selector Moneda -->
+        <div class="currency-panel" id="currencyPanel">
+          <div class="rate-group">
+            <label for="copRateInput">🇨🇴 Tasa:</label>
+            <input type="number" id="copRateInput" class="rate-input" step="any" min="1" placeholder="3500" />
+          </div>
+
+          <div class="rate-group" id="profitGroupBox" style="justify-content:flex-end;">
+            <label for="profitUsdInput">💵 Ganancia +$:</label>
+            <input type="number" id="profitUsdInput" class="profit-input" step="any" min="0" placeholder="0" />
+          </div>
+
+          <div class="currency-mode-wrap">
+            <select id="currencyModeSelect" class="select-control" title="Monedas en WhatsApp">
+              <option value="BOTH">💵 USD + 🇨🇴 COP</option>
+              <option value="USD">💵 Solo Dólares ($)</option>
+              <option value="COP">🇨🇴 Solo Pesos (COP)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Main Action Buttons -->
+        <div class="action-buttons-wrap">
+          <div class="action-buttons-top">
+            <button class="btn btn-inject" onclick="openInjectSheetModal()">📋 Pegar Lista</button>
+            <button class="btn btn-primary" onclick="openAddItemModal()">➕ Equipo</button>
+            <button class="btn btn-violet" onclick="openAddBrandModal()">🏷️ Marca</button>
+          </div>
+          <div class="action-buttons-bottom">
+            <button class="btn btn-ghost" onclick="openStoreModal()">🏪 Datos Tienda</button>
+            <button class="btn btn-ghost" onclick="openBackupModal()">💾 Respaldo</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+      <div style="min-width:0; width:100%;">
+        <!-- New Items Detected Banner -->
+        <div class="new-items-banner" id="newItemsBanner">
+          <span id="newItemsBannerText">🆕 Se detectaron equipos nuevos en la lista.</span>
+          <button class="btn btn-primary btn-sm" onclick="setStatusFilter('NEW')">Ver Nuevos</button>
+        </div>
+
+        <!-- Vitrina Price Change Alert Banner (Master Only) -->
+        <div class="vitrina-alert-banner" id="vitrinaAlertBanner">
+          <span id="vitrinaAlertText">⚠️ Equipos en Vitrina cambiaron de precio.</span>
+          <button class="btn btn-amber btn-sm" onclick="openVitrinaChangesModal()">Ver Cambios</button>
+        </div>
+
+        <!-- Stats Strip -->
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card active-filter" id="filter-ALL" onclick="setStatusFilter('ALL')">
+            <span class="stat-label">📦 Total</span>
+            <span class="stat-value" id="statTotal">0</span>
+          </div>
+          <div class="stat-card" id="filter-VITRINA" onclick="setStatusFilter('VITRINA')">
+            <span class="stat-label">🏪 Vitrina</span>
+            <span class="stat-value" style="color: #6ee7b7;" id="statVitrina">0</span>
+          </div>
+          <div class="stat-card" id="filter-UP" onclick="setStatusFilter('UP')">
+            <span class="stat-label">🔺 Subieron</span>
+            <span class="stat-value" style="color: #f87171;" id="statUp">0</span>
+          </div>
+          <div class="stat-card" id="filter-DOWN" onclick="setStatusFilter('DOWN')">
+            <span class="stat-label">🔻 Bajaron</span>
+            <span class="stat-value" style="color: #34d399;" id="statDown">0</span>
+          </div>
+          <div class="stat-card" id="filter-NEW" onclick="setStatusFilter('NEW')">
+            <span class="stat-label">🆕 Nuevos</span>
+            <span class="stat-value" style="color: #38bdf8;" id="statNew">0</span>
+          </div>
+          <div class="stat-card" id="filter-AGOTADO" onclick="setStatusFilter('AGOTADO')">
+            <span class="stat-label">❌ Agotados</span>
+            <span class="stat-value" style="color: #fbbf24;" id="statAgotado">0</span>
+          </div>
+        </div>
+
+        <!-- Search + Brand Pills -->
+        <div class="toolbar">
+          <div class="search-row">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="searchInput" placeholder="Buscar modelo (ej. Redmi Note 17, Camon 50...)" oninput="renderAll()" />
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="confirmResetArrows()">✔️ Fijar Precios Actuales</button>
+          </div>
+          <div class="category-pills" id="categoryPills"></div>
+        </div>
+
+        <!-- Accordion Categories Container -->
+        <div id="inventoryContainer"></div>
+      </div>
+
+      <!-- WhatsApp Live Preview -->
+      <aside class="whatsapp-card" id="whatsappSection">
+        <div class="wa-header">
+          <h2>📲 Vista Previa WhatsApp</h2>
+          <span style="font-size: 0.7rem; background: rgba(0,0,0,0.28); padding: 2px 8px; border-radius: 999px;">En vivo</span>
+        </div>
+
+        <div class="wa-controls">
+          <div class="wa-control-row">
+            <span>Estilo de flechas:</span>
+            <select id="arrowStyleSelect" class="select-control" style="width:auto;">
+              <option value="TRIANGLE">🔺 Subió / 🔻 Bajó</option>
+              <option value="CHART">📈 Subió / 📉 Bajó</option>
+              <option value="ARROW">⬆️ Subió / ⬇️ Bajó</option>
+            </select>
+          </div>
+          <div class="wa-control-row">
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="showDiffCheck" /> Mostrar diferencia (+$5)
+            </label>
+            <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="includeAgotadosCheck" checked /> Incluir AGOTADOS
+            </label>
+          </div>
+        </div>
+
+        <div class="wa-preview-bg">
+          <div class="wa-bubble" id="whatsappPreviewText"></div>
+        </div>
+
+        <div class="wa-footer-actions">
+          <button class="btn btn-whatsapp" onclick="copyWhatsAppText()">📋 Copiar Lista</button>
+          <button class="btn btn-primary" onclick="openWhatsAppChooser(buildWhatsAppMessage(), '')">🚀 Enviar WhatsApp</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- CORPORATE FOOTER INSIDE APP (ALWAYS VISIBLE) -->
+    <footer class="corporate-footer">
+      <div>Sistema desarrollado por <strong>Tucocel C.A.</strong> (RIF: <strong>J-313788376</strong>) y <strong>PublionlineMK</strong>, agencia de publicidad de Tucocel.</div>
+      <a class="support-wa-link" onclick="openSupportWhatsApp()">
+        💬 Soporte y Contacto: <strong>0414-7357549</strong>
+      </a>
+    </footer>
+
+    <!-- Mobile Bottom Bar -->
+    <div class="mobile-bottom-bar">
+      <button class="btn btn-whatsapp" onclick="copyWhatsAppText()">📋 Copiar Lista</button>
+      <button class="btn btn-primary" onclick="openWhatsAppChooser(buildWhatsAppMessage(), '')">🚀 Enviar WhatsApp</button>
+      <button class="btn btn-ghost" onclick="scrollToPreview()" title="Ver Vista Previa">👁️</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: VITRINA PRICE CHANGE POPUP ==================== -->
+  <div class="modal-backdrop" id="vitrinaChangesModal" style="z-index: 320;">
+    <div class="modal" style="max-width: 440px;">
+      <h3>
+        <span>🏪 Cambios en Tu Vitrina</span>
+        <button class="icon-btn" onclick="closeModal('vitrinaChangesModal')">✖</button>
+      </h3>
+      <p style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:10px;">
+        Estos equipos que tienes marcados en <strong>🏪 Vitrina</strong> cambiaron de precio al pegar la lista:
+      </p>
+      <div id="vitrinaChangesList" style="max-height: 260px; overflow-y: auto; margin-bottom: 12px;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('vitrinaChangesModal')">Cerrar</button>
+        <button class="btn btn-amber" onclick="closeModal('vitrinaChangesModal'); setStatusFilter('VITRINA');">Filtrar Vitrina</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WHATSAPP NORMAL VS BUSINESS CHOOSER ==================== -->
+  <div class="modal-backdrop" id="waChooserModal" style="z-index: 350;">
+    <div class="modal" style="max-width: 370px; text-align:center;">
+      <h3>
+        <span>📲 Elegir Aplicación de WhatsApp</span>
+        <button class="icon-btn" onclick="closeModal('waChooserModal')">✖</button>
+      </h3>
+      <p style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:14px;">
+        Selecciona con cuál WhatsApp deseas enviar este mensaje:
+      </p>
+      <div style="display:flex; flex-direction:column; gap:9px;">
+        <button class="btn btn-whatsapp" style="padding:12px; font-size:0.88rem;" onclick="launchSelectedWhatsApp('NORMAL')">
+          📱 WhatsApp Normal
+        </button>
+        <button class="btn btn-wa-business" style="padding:12px; font-size:0.88rem;" onclick="launchSelectedWhatsApp('BUSINESS')">
+          💼 WhatsApp Business (Empresarial)
+        </button>
+        <button class="btn btn-ghost" style="padding:10px; font-size:0.8rem;" onclick="copyPendingWaText()">
+          📋 Solo Copiar Mensaje
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MASTER CONTROL PANEL (CLOUD) ==================== -->
+  <div class="modal-backdrop" id="masterPanelModal">
+    <div class="modal" style="max-width: 480px;">
+      <h3>
+        <span>👑 Panel Clientes (Cloud)</span>
+        <button class="icon-btn" onclick="closeModal('masterPanelModal')">✖</button>
+      </h3>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-inject" style="padding:11px; font-size:0.82rem;" onclick="sendRegistrationFormLink()">
+          📲 Enviar Formulario de Registro a Cliente Nuevo
+        </button>
+
+        <div style="background:#060b16; border:1px solid rgba(245,158,11,0.35); border-radius:12px; padding:11px;">
+          <div style="font-size:0.78rem; font-weight:800; color:#fbbf24; margin-bottom:7px;">
+            ➕ Crear Nueva Licencia Manual (365 Días • 2 Equipos)
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+            <input type="text" id="newClientName" class="form-control" placeholder="Nombre / Tienda" />
+            <input type="tel" id="newClientPhone" class="form-control" placeholder="Teléfono (0414...)" />
+          </div>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="newClientAddress" class="form-control" placeholder="Dirección / Ciudad" />
+            <button class="btn btn-amber" onclick="createClientLicenseManual()">Generar Key</button>
+          </div>
+        </div>
+
+        <div class="master-box open" id="pendingAccBox">
+          <div class="master-acc-header" onclick="document.getElementById('pendingAccBox').classList.toggle('open')">
+            <span style="color:#38bdf8;">🔔 Solicitudes Pendientes (<span id="pendingCountBadge">0</span>)</span>
+            <span style="font-size:0.72rem; color:var(--text-secondary);">▼</span>
+          </div>
+          <div class="master-acc-body" id="pendingClientsList"></div>
+        </div>
+
+        <div class="master-box" id="activeClientsAccBox">
+          <div class="master-acc-header" onclick="document.getElementById('activeClientsAccBox').classList.toggle('open')">
+            <span style="color:#6ee7b7;">📋 Clientes Activos y Suscripciones (<span id="activeClientsCountBadge">0</span>)</span>
+            <span style="font-size:0.72rem; color:var(--text-secondary);">▶ Ver</span>
+          </div>
+          <div class="master-acc-body" id="activeClientsList"></div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:2px;">
+          <button class="btn btn-ghost btn-sm" onclick="masterRestoreDefaultList()">📦 Cargar Lista Base</button>
+          <button class="btn btn-danger btn-sm" onclick="masterResetOwnToZero()">🔄 Vaciar Mi Lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WHITE SHEET INJECTOR ==================== -->
+  <div class="modal-backdrop" id="injectSheetModal">
+    <div class="modal-white-sheet">
+      <h3>
+        <span>📋 Pegar Lista de Precios</span>
+        <button class="icon-btn" style="color:#334155;" onclick="closeModal('injectSheetModal')">✖</button>
+      </h3>
+      <p class="sheet-subtitle">
+        Pega aquí la lista de WhatsApp para detectar precios nuevos, subidas, bajadas y equipos recién agregados.
+      </p>
+
+      <div class="inject-margin-bar" id="injectMarginBar">
+        <span>💵 Ganancia fija a sumar (+$ USD):</span>
+        <input type="number" id="injectProfitInput" step="any" min="0" placeholder="0" />
+      </div>
+
+      <textarea id="injectTextarea" class="white-textarea" placeholder="Pega aquí la lista completa de precios..."></textarea>
+
+      <div class="sheet-footer">
+        <label style="font-size:0.75rem; color:#334155; display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:600;">
+          <input type="checkbox" id="injectReplaceCheck" checked /> Reemplazar lista actual
+        </label>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" style="color:#334155; border-color:#cbd5e1;" onclick="document.getElementById('injectTextarea').value=''">Limpiar</button>
+          <button class="btn btn-primary" style="padding:9px 15px;" onclick="processInjectedList()">⚡ Procesar Lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WHITE SHEET TEXT EDITOR ==================== -->
+  <div class="modal-backdrop" id="whiteTextEditorModal" style="z-index: 260;">
+    <div class="modal-white-sheet">
+      <h3>
+        <span id="whiteEditorTitle">📝 Editar Texto</span>
+        <button class="icon-btn" style="color:#334155;" onclick="closeModal('whiteTextEditorModal')">✖</button>
+      </h3>
+      <p class="sheet-subtitle" id="whiteEditorSub">
+        Escribe o edita el texto completo con comodidad y presiona Aplicar.
+      </p>
+
+      <textarea id="whiteEditorTextarea" class="white-textarea" placeholder="Escribe aquí..."></textarea>
+
+      <div class="sheet-footer">
+        <button class="btn btn-ghost" style="color:#334155; border-color:#cbd5e1;" onclick="document.getElementById('whiteEditorTextarea').value=''">Borrar todo</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" style="color:#334155; border-color:#cbd5e1;" onclick="closeModal('whiteTextEditorModal')">Cancelar</button>
+          <button class="btn btn-primary" style="padding:9px 18px;" onclick="applyWhiteTextEditor()">✅ Aplicar Texto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT ITEM ==================== -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <h3>
+        <span id="itemModalTitle">➕ Agregar Nuevo Equipo</span>
+        <button class="icon-btn" onclick="closeModal('itemModal')">✖</button>
+      </h3>
+      <input type="hidden" id="editItemCatId" />
+      <input type="hidden" id="editItemId" />
+
+      <div class="form-group">
+        <label>Marca / Categoría</label>
+        <select id="itemCatSelect" class="form-control"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Nombre y Capacidad del Equipo</label>
+        <input type="text" id="itemNameInput" class="form-control" placeholder="Ej. Redmi Note 17 Pro 8/256" />
+      </div>
+
+      <div class="form-group">
+        <label>Precio Base en Dólares ($ USD) — dejar vacío si está AGOTADO</label>
+        <input type="number" id="itemPriceInput" class="form-control" step="0.01" min="0" placeholder="Ej. 245" />
+      </div>
+
+      <div class="form-group" style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;">
+        <label id="modalVitrinaLabel" style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#6ee7b7;">
+          <input type="checkbox" id="itemInVitrinaCheck" /> 🏪 En Vitrina (Tienda)
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#fff;">
+          <input type="checkbox" id="itemIsNewCheck" /> 🆕 Nuevo Equipo
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#fff;">
+          <input type="checkbox" id="itemVisibleCheck" checked /> Visible en WhatsApp
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('itemModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveItemForm()">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD BRAND ==================== -->
+  <div class="modal-backdrop" id="brandModal">
+    <div class="modal">
+      <h3>
+        <span>🏷️ Nueva Marca / Categoría</span>
+        <button class="icon-btn" onclick="closeModal('brandModal')">✖</button>
+      </h3>
+      <div class="form-group">
+        <label>Emoji / Ícono</label>
+        <input type="text" id="brandIconInput" class="form-control" value="📱" maxlength="4" />
+      </div>
+      <div class="form-group">
+        <label>Nombre de la Marca (Ej. REDMI, SAMSUNG, TECNO)</label>
+        <input type="text" id="brandNameInput" class="form-control" placeholder="Ej. SAMSUNG" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('brandModal')">Cancelar</button>
+        <button class="btn btn-violet" onclick="saveBrandForm()">➕ Crear Marca</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: STORE INFO ==================== -->
+  <div class="modal-backdrop" id="storeModal">
+    <div class="modal">
+      <h3>
+        <span>🏪 Información de la Tienda</span>
+        <button class="icon-btn" onclick="closeModal('storeModal')">✖</button>
+      </h3>
+
+      <div class="form-group" style="display:flex; flex-direction:column; gap:7px; background:rgba(255,255,255,0.04); padding:10px; border-radius:9px;">
+        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; color:#fff; margin:0;">
+          <input type="checkbox" id="storeAutoGreetingCheck" checked onchange="toggleCustomGreetingField()" />
+          Saludo automático según hora del teléfono
+        </label>
+        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; color:#fff; margin:0;">
+          <input type="checkbox" id="storeShowDateTimeCheck" checked />
+          Mostrar Fecha y Hora actual en WhatsApp
+        </label>
+        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; color:#6ee7b7; margin:0;">
+          <input type="checkbox" id="storeShowBajoPedidoCheck" checked onchange="toggleBajoPedidoField()" />
+          Incluir aviso "Bajo Pedido / Disponibilidad"
+        </label>
+      </div>
+
+      <div class="form-group" id="customGreetingGroup" style="display:none;">
+        <label>Saludo Personalizado</label>
+        <input type="text" id="storeGreetingInput" class="form-control" placeholder="Ej. Bienvenidos" />
+      </div>
+
+      <div class="form-group" id="bajoPedidoGroup">
+        <label>📦 Mensaje de Bajo Pedido y Disponibilidad</label>
+        <div class="sheet-trigger-box" onclick="openWhiteTextEditor('bajoPedido')">
+          <span class="sheet-trigger-preview" id="bajoPedidoPreviewLine">📦 Equipos disponibles bajo pedido...</span>
+          <span class="sheet-trigger-badge">📄 Hoja Blanca</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Nombre de la Tienda / Título</label>
+        <input type="text" id="storeTitleInput" class="form-control" placeholder="Ej. TUCOCEL C.A." />
+      </div>
+      <div class="form-group">
+        <label>📍 Dirección de la Tienda (Opcional)</label>
+        <input type="text" id="storeAddressInput" class="form-control" placeholder="Ej. Av. Bolívar, entre calles 12 y 13, Cordero" />
+      </div>
+      <div class="form-group">
+        <label>☎️ Teléfono Principal (1)</label>
+        <input type="text" id="storePhone1Input" class="form-control" placeholder="Ej. 0412-6497153" />
+      </div>
+      <div class="form-group">
+        <label>☎️ Teléfono Secundario (2 - Opcional)</label>
+        <input type="text" id="storePhone2Input" class="form-control" placeholder="Ej. 0412-4274480" />
+      </div>
+      <div class="form-group">
+        <label>☎️ Teléfono Adicional (3 - Opcional)</label>
+        <input type="text" id="storePhone3Input" class="form-control" placeholder="Ej. 0414-7357549" />
+      </div>
+
+      <div class="form-group">
+        <label>📝 Pie de Mensaje</label>
+        <div class="sheet-trigger-box" onclick="openWhiteTextEditor('footer')">
+          <span class="sheet-trigger-preview" id="footerPreviewLine">✨ Precios sujetos a cambio...</span>
+          <span class="sheet-trigger-badge">📄 Hoja Blanca</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('storeModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveStoreForm()">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BACKUP ==================== -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal">
+      <h3>
+        <span>💾 Respaldo en la Nube y Local</span>
+        <button class="icon-btn" onclick="closeModal('backupModal')">✖</button>
+      </h3>
+      <p style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:12px;">
+        Tus datos se sincronizan automáticamente con Firebase Cloud. También puedes descargar o cargar una copia manual (.json).
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-primary" onclick="exportBackupJSON()">⬇️ Descargar Respaldo (.json)</button>
+        <label class="btn btn-ghost" style="cursor:pointer;">
+          ⬆️ Cargar Respaldo (.json)
+          <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">✅ Listo</div>
+
+<script>
+  // =========================================================================
+  // CONFIGURACIÓN FIREBASE - PROYECTO: TUCOCEL VITRINA
+  // Colección aislada exclusiva: 'tcl_whatsapp_listas' (No toca 'vitrina_articulos')
+  // =========================================================================
+  const firebaseConfig = {
+    apiKey: "AIzaSyDytP_5UQyyRUT7wPC2bDIYz5t70z_pQV4",
+    authDomain: "tucocel-vitrina.firebaseapp.com",
+    projectId: "tucocel-vitrina",
+    storageBucket: "tucocel-vitrina.firebasestorage.app",
+    messagingSenderId: "1033621613862",
+    appId: "1:1033621613862:web:c279d663418a5cb0c5e5e7",
+    measurementId: "G-B1T781R1HB"
+  };
+
+  let db = null;
+  try {
+    if (typeof firebase !== "undefined") {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    }
+  } catch (e) {
+    console.error("Error inicializando Firebase:", e);
+  }
+
+  const ROOT_COL = "tcl_whatsapp_listas";
+  const MASTER_PASS = "Razu2020";
+  const SUPPORT_PHONE_INTL = "584147357549";
+  const DEVICE_UUID_KEY = "tcl_wa_device_uuid_v1";
+  const SESSION_KEY = "tcl_wa_active_session_v1";
+  const LOCAL_CACHE_PREFIX = "tcl_wa_cache_v1_";
+  const DEFAULT_DATA = {"storeInfo": {"autoGreeting": true, "customGreeting": "", "showDateTime": true, "title": "TUCOCEL C.A.", "address": "Av. Bolívar, entre calles 12 y 13, Cordero, Táchira", "phone1": "0412-6497153", "phone2": "0412-4274480", "phone3": "0414-7357549", "showBajoPedido": true, "bajoPedidoText": "📦 Equipos disponibles bajo pedido (cancelan y en 2 horas ya están en la tienda) • Consultar disponibilidad del equipo", "footer": "✨ Precios sujetos a cambio sin previo aviso 📲"}, "settings": {"copRate": 3500, "profitUsd": 0, "currencyMode": "BOTH", "arrowStyle": "TRIANGLE", "showDiff": false, "includeAgotados": true}, "categories": [{"id": "cat-tecno", "name": "TECNO", "icon": "⚪️", "items": [{"id": "t1", "name": "Camon 50pro 8/256", "price": 330, "prevPrice": 330, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t2", "name": "Pova 8pro 12/256", "price": 435, "prevPrice": 435, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t3", "name": "Tecno Spark 50 4/256", "price": 192, "prevPrice": 192, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t4", "name": "Spark Go3 4/64", "price": 118, "prevPrice": 118, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t5", "name": "Spark Go3 4/128", "price": 140, "prevPrice": 140, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-infinix", "name": "Infinix", "icon": "🔴", "items": [{"id": "i1", "name": "Smart 20 4/64GB", "price": 130, "prevPrice": 130, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i2", "name": "Smart 20 4/128GB", "price": 141, "prevPrice": 141, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i3", "name": "Smart 20e 4/64", "price": 118, "prevPrice": 118, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i4", "name": "Hot 60pro 8/256", "price": 245, "prevPrice": 245, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i5", "name": "Note 60 5G 8/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i6", "name": "Note 60 Pro 5G 8/256", "price": 385, "prevPrice": 385, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i7", "name": "Note 60pro Especial", "price": 420, "prevPrice": 420, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i8", "name": "Note 60pro (Cargador Magnético)", "price": 390, "prevPrice": 390, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i9", "name": "Hot 70 4/256", "price": 192, "prevPrice": 192, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i10", "name": "Hot 70pro+ 5G 8/256", "price": 320, "prevPrice": 320, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i11", "name": "GT50 Pro 12/256", "price": 525, "prevPrice": 525, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-redmi", "name": "Redmi", "icon": "💣", "items": [{"id": "r1", "name": "Redmi A7 3/64", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r2", "name": "Redmi A7 Pro 4/64", "price": 115, "prevPrice": 115, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r3", "name": "Redmi A7 Pro 4/128", "price": 125, "prevPrice": 125, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r4", "name": "Redmi 15C 4/128GB", "price": 139, "prevPrice": 139, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r5", "name": "Redmi 15C 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r6", "name": "Redmi 15C 8/256", "price": 172, "prevPrice": 172, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r7", "name": "Redmi 17 4/256", "price": 185, "prevPrice": 185, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r8", "name": "Redmi Note 15 8/256", "price": 230, "prevPrice": 230, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r9", "name": "Redmi Note 15 Pro 8/256", "price": 282, "prevPrice": 282, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r10", "name": "Redmi Note 15 Pro+ 256", "price": 358, "prevPrice": 358, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r11", "name": "Redmi Note 15 Pro+ 12/512", "price": 430, "prevPrice": 430, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r12", "name": "Redmi Note 17 6/256", "price": 212, "prevPrice": 212, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r13", "name": "Redmi Note 17 Pro 5G 6/256", "price": 315, "prevPrice": 315, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r14", "name": "Redmi Note 17 Pro Max 8/512", "price": 450, "prevPrice": 450, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r15", "name": "Poco C71 4/64", "price": 110, "prevPrice": 110, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r16", "name": "Poco C71 4/128", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r17", "name": "Poco C81 Pro 4/64", "price": 110, "prevPrice": 110, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r18", "name": "Poco X8 Pro 8/512", "price": 420, "prevPrice": 420, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r19", "name": "Poco X8 Pro Max 12/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-samsung", "name": "Samsung", "icon": "📍", "items": [{"id": "s1", "name": "Samsung A07 4/128", "price": 133, "prevPrice": 133, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s2", "name": "Samsung A16 4/128", "price": 150, "prevPrice": 150, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s3", "name": "Samsung A17 4/128", "price": 162, "prevPrice": 162, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s4", "name": "Samsung A17 4G 8/256", "price": 226, "prevPrice": 226, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s5", "name": "Samsung A26 8/256", "price": 295, "prevPrice": 295, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s6", "name": "Samsung A27 8/256", "price": 310, "prevPrice": 310, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s7", "name": "Samsung A37 8/256", "price": 330, "prevPrice": 330, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s8", "name": "Samsung A56 12/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s9", "name": "Samsung A57 8/256", "price": 460, "prevPrice": 460, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s10", "name": "Samsung A57 12/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-motorola", "name": "Motorola", "icon": "Ⓜ️", "items": [{"id": "m1", "name": "Moto G06 4/128", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m2", "name": "Moto G06 4/256", "price": 135, "prevPrice": 135, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m3", "name": "Moto G17 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m4", "name": "Moto G17 Power 8/256", "price": 245, "prevPrice": 245, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m5", "name": "Moto EDGE 60 12/512 SIM/eSIM", "price": 365, "prevPrice": 365, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m6", "name": "Moto G86 5G 8/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m7", "name": "Moto G86 Power 5G 8/256", "price": 278, "prevPrice": 278, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-honor", "name": "HONOR", "icon": "❗️", "items": [{"id": "h1", "name": "Honor T10 Choice 64GB", "price": 110, "prevPrice": 110, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h2", "name": "Honor T10 Choice 128GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h3", "name": "Honor X5d 4/256", "price": 200, "prevPrice": 200, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h4", "name": "Honor X5c Plus 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h5", "name": "Honor X6e 4/256", "price": 220, "prevPrice": 220, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h6", "name": "Honor X7e 6/256", "price": 280, "prevPrice": 280, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h7", "name": "Honor X7d 6/256", "price": 255, "prevPrice": 255, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h8", "name": "Honor X8d 8/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h9", "name": "Honor X8d 8/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h10", "name": "Honor Play 10 4/128", "price": 122, "prevPrice": 122, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h11", "name": "Honor Play 10 3/64", "price": 105, "prevPrice": 105, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h12", "name": "Honor Play 20a 4/64", "price": 130, "prevPrice": 130, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h13", "name": "Honor Play 20a 4/128", "price": 160, "prevPrice": 160, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h14", "name": "Honor Magic 8 Lite 8/256", "price": 355, "prevPrice": 355, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h15", "name": "Honor Magic 8 Lite 8/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h16", "name": "Honor 600 Elite 8/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-blu", "name": "BLU", "icon": "⭕️", "items": [{"id": "b1", "name": "BLU G45 128GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "b2", "name": "BLU K2 64GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-zte", "name": "ZTE", "icon": "〽️", "items": [{"id": "z1", "name": "ZTE A35E 2/64", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-oukitel", "name": "OUKITEL", "icon": "🫟", "items": [{"id": "o1", "name": "Oukitel G3 4/64GB", "price": 119, "prevPrice": 119, "isNew": false, "inVitrina": false, "visible": true}, {"id": "o2", "name": "Oukitel C68+ 4/128GB", "price": 139, "prevPrice": 139, "isNew": false, "inVitrina": false, "visible": true}, {"id": "o3", "name": "Oukitel C62 GT 4/128GB", "price": 135, "prevPrice": 135, "isNew": false, "inVitrina": false, "visible": true}, {"id": "o4", "name": "Oukitel C17+ 4/128GB", "price": 132, "prevPrice": 132, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-mhorse", "name": "MHORSE", "icon": "🔶", "items": [{"id": "mh1", "name": "Mhorse 18 Pro Max 12/128", "price": 115, "prevPrice": 115, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-alcatel", "name": "ALCATEL", "icon": "💠", "items": [{"id": "al1", "name": "Alcatel 3/64", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-tablet", "name": "TABLET", "icon": "🔰", "items": [{"id": "tb1", "name": "Redmi Pad 2 WiFi 4/128", "price": 195, "prevPrice": 195, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb2", "name": "Redmi Pad 2 WiFi 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb3", "name": "Redmi Pad 9.7 4/128 SIM", "price": 195, "prevPrice": 195, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb4", "name": "Redmi Pad 9.7 4/128 WiFi", "price": 175, "prevPrice": 175, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb5", "name": "Olax K11 64GB SIM", "price": 120, "prevPrice": 120, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb6", "name": "Tablet Kids Kronos 64GB", "price": 95, "prevPrice": 95, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb7", "name": "Tablet Kids Nice 32GB", "price": 75, "prevPrice": 75, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb8", "name": "Leader Kids Pro 4G 32GB", "price": 97, "prevPrice": 97, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb9", "name": "St CP31M-4T 4G Eva 128GB", "price": 135, "prevPrice": 135, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb10", "name": "CP31M-4T 4G 128GB", "price": 130, "prevPrice": 130, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb11", "name": "C31M + Teclado 128GB", "price": 140, "prevPrice": 140, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb12", "name": "Pad Mhorse 17 Pro 128GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb13", "name": "Smooth 4G 128GB", "price": 150, "prevPrice": 150, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-iphone", "name": "IPHONE", "icon": "✴️", "items": [{"id": "ip1", "name": "iPhone 17 Pro Max 256GB Nuevo", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "ip2", "name": "iPhone 18 Pro Max 256GB Nuevo", "price": 1680, "prevPrice": 1680, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-tv", "name": "TV & STREAMING", "icon": "📡", "items": [{"id": "tv1", "name": "Watch Onn HD con Magis TV", "price": 48, "prevPrice": 48, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tv2", "name": "Amazon Fire TV Stick", "price": 33, "prevPrice": 33, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tv3", "name": "Amazon Fire TV Stick 4K", "price": 38, "prevPrice": 38, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-ups", "name": "Mini UPS", "icon": "🔋", "items": [{"id": "u1", "name": "Olax 10.400mAh", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u2", "name": "Begprod 12.000mAh", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u3", "name": "Begprod 16.000mAh", "price": 45, "prevPrice": 45, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u4", "name": "Begprod 20.000mAh", "price": 55, "prevPrice": 55, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u5", "name": "WGP 10.400mAh", "price": 45, "prevPrice": 45, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u6", "name": "WGP 13.500mAh", "price": 45, "prevPrice": 45, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u7", "name": "TINVE 19.800mAh", "price": 58, "prevPrice": 58, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u8", "name": "Olax 20.000mAh", "price": 55, "prevPrice": 55, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u9", "name": "UPS 20.000mAh", "price": 50, "prevPrice": 50, "isNew": false, "inVitrina": false, "visible": true}]}]};
+
+  let currentRole = null;
+  let currentClientKey = null;
+  let currentClientMeta = null;
+  let appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  let selectedCategory = "ALL";
+  let statusFilter = "ALL";
+  let expandedCategories = new Set();
+  let saveTimeout = null;
+  let allClientsCache = [];
+  let lastVitrinaChangedItems = [];
+
+  let tempBajoPedidoText = "";
+  let tempFooterText = "";
+  let activeWhiteEditorField = null;
+
+  let pendingWaMessage = "";
+  let pendingWaPhone = "";
+
+  /* ==================== DEVICE UUID & HELPERS ==================== */
+  function getDeviceUUID() {
+    let id = localStorage.getItem(DEVICE_UUID_KEY);
+    if (!id) {
+      id = "DEV-" + Math.random().toString(36).substring(2, 10).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
+      localStorage.setItem(DEVICE_UUID_KEY, id);
+    }
+    return id;
+  }
+
+  const THIS_DEVICE_ID = getDeviceUUID();
+
+  function toggleEye(inputId, btnEl) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    if (inp.type === "password") {
+      inp.type = "text";
+      btnEl.textContent = "🙈";
+    } else {
+      inp.type = "password";
+      btnEl.textContent = "👁️";
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  function copyTextSilent(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(successMsg);
+  }
+
+  /* ==================== WHATSAPP NORMAL VS BUSINESS LAUNCHER ==================== */
+  function openWhatsAppChooser(message, phone = "") {
+    pendingWaMessage = message;
+    pendingWaPhone = (phone || "").replace(/\D/g, "");
+    if (pendingWaPhone.startsWith("0")) {
+      pendingWaPhone = "58" + pendingWaPhone.substring(1);
+    }
+    openModal("waChooserModal");
+  }
+
+  function launchSelectedWhatsApp(type) {
+    closeModal("waChooserModal");
+    const encoded = encodeURIComponent(pendingWaMessage);
+    const phoneParam = pendingWaPhone ? `phone=${pendingWaPhone}&` : "";
+    const isAndroid = /Android/i.test(navigator.userAgent);
+
+    if (isAndroid) {
+      const pkg = type === "BUSINESS" ? "com.whatsapp.w4b" : "com.whatsapp";
+      const intentUrl = `intent://send?${phoneParam}text=${encoded}#Intent;scheme=whatsapp;package=${pkg};end`;
+      window.location.href = intentUrl;
+    } else {
+      const webUrl = pendingWaPhone
+        ? `https://wa.me/${pendingWaPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+      window.open(webUrl, "_blank");
+    }
+  }
+
+  function copyPendingWaText() {
+    closeModal("waChooserModal");
+    copyTextSilent(pendingWaMessage, "✅ ¡Mensaje copiado al portapapeles!");
+  }
+
+  function openSupportWhatsApp() {
+    const who = currentRole === "CLIENT" && currentClientKey ? ` (Key: ${currentClientKey})` : "";
+    const msg = `Hola Tucocel C.A. 👋, necesito soporte o información sobre el sistema *Listas de Precios TCL WhatsApp*${who}.`;
+    openWhatsAppChooser(msg, SUPPORT_PHONE_INTL);
+  }
+
+  /* ==================== DATE / TIME HELPERS ==================== */
+  function getDynamicGreeting() {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return "Buenos días ☀️";
+    if (hour >= 12 && hour < 19) return "Buenas tardes 🌤️";
+    return "Buenas noches 🌙";
+  }
+
+  function getFormattedPhoneDateTime() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("es-VE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const timeStr = now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit", hour12: true });
+    return { dateStr, timeStr };
+  }
+
+  function updateHeaderClock() {
+    const { dateStr, timeStr } = getFormattedPhoneDateTime();
+    const greetClean = getDynamicGreeting().replace(/[☀️🌤️🌙]/g, "").trim();
+    const el = document.getElementById("liveClockDisplay");
+    if (el) {
+      el.textContent = `${greetClean} • 📅 ${dateStr} • 🕒 ${timeStr}`;
+    }
+  }
+
+  function calcRemainingDays(expiresAtMs) {
+    if (!expiresAtMs) return 365;
+    const diff = expiresAtMs - Date.now();
+    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  }
+
+  /* ==================== REGISTRATION & AUTHENTICATION ==================== */
+  function toggleRegisterMode(showReg) {
+    document.getElementById("clientLoginCard").style.display = showReg ? "none" : "block";
+    document.getElementById("clientRegisterCard").style.display = showReg ? "block" : "none";
+  }
+
+  async function submitClientRegistration() {
+    const name = document.getElementById("regNameInput").value.trim();
+    const phone = document.getElementById("regPhoneInput").value.trim();
+    const address = document.getElementById("regAddressInput").value.trim();
+
+    if (!name || !phone || !address) {
+      alert("Por favor completa tu Nombre/Tienda, Teléfono y Dirección.");
+      return;
+    }
+
+    const reqId = "REQ-" + Date.now();
+    const reqObj = {
+      id: reqId,
+      name,
+      phone,
+      address,
+      status: "PENDING",
+      createdAt: Date.now(),
+      deviceId: THIS_DEVICE_ID
+    };
+
+    try {
+      if (db) {
+        await db.collection(ROOT_COL).doc("sistema").collection("solicitudes").doc(reqId).set(reqObj);
+      }
+      showToast("✅ Solicitud registrada en la nube");
+      const waMsg =
+        `👋 Hola *Tucocel C.A.*, solicito activación anual (365 días) para *Listas de Precios TCL WhatsApp*:\n\n` +
+        `🏪 *Tienda/Nombre:* ${name}\n` +
+        `📞 *Teléfono:* ${phone}\n` +
+        `📍 *Dirección:* ${address}\n\n` +
+        `Quedo atento a mi Key de acceso. ¡Gracias!`;
+      toggleRegisterMode(false);
+      openWhatsAppChooser(waMsg, SUPPORT_PHONE_INTL);
+    } catch (e) {
+      alert("Error enviando solicitud: " + e.message);
+    }
+  }
+
+  async function loginAsMaster() {
+    const raw = document.getElementById("masterLoginInput").value.replace(/[.]+$/g, "").trim().toUpperCase();
+    const errEl = document.getElementById("masterLoginError");
+
+    if (raw !== MASTER_PASS.toUpperCase()) {
+      errEl.style.display = "block";
+      return;
+    }
+
+    errEl.style.display = "none";
+    currentRole = "MASTER";
+    currentClientKey = null;
+    currentClientMeta = null;
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "MASTER" }));
+
+    await loadMasterInventoryFromCloud();
+    enterAppShell();
+    showToast("👑 Bienvenido, Máster");
+  }
+
+  async function loginAsClient(savedKeyOverride = null) {
+    const rawKey = (savedKeyOverride || document.getElementById("clientKeyInput").value).replace(/[.]+$/g, "").trim().toUpperCase();
+    const errEl = document.getElementById("clientLoginError");
+
+    if (!rawKey) {
+      errEl.textContent = "❌ Escribe tu Key de acceso (Ej. CLIENTETCL-0001).";
+      errEl.style.display = "block";
+      return;
+    }
+
+    if (!db) {
+      errEl.textContent = "⚠️ Sin conexión a Firebase. Verifica tu internet.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    try {
+      const docRef = db.collection(ROOT_COL).doc("sistema").collection("clientes").doc(rawKey);
+      const snap = await docRef.get();
+
+      if (!snap.exists) {
+        errEl.textContent = "❌ Key no encontrada. Verifica con Tucocel C.A. (0414-7357549).";
+        errEl.style.display = "block";
+        localStorage.removeItem(SESSION_KEY);
+        return;
+      }
+
+      const data = snap.data();
+
+      if (data.status === "SUSPENDED") {
+        errEl.textContent = "⛔ Esta licencia se encuentra suspendida. Contacta a soporte.";
+        errEl.style.display = "block";
+        localStorage.removeItem(SESSION_KEY);
+        return;
+      }
+
+      const daysLeft = calcRemainingDays(data.expiresAt);
+      if (daysLeft <= 0) {
+        errEl.textContent = "⌛ Tu suscripción anual (365 días) ha vencido. Contacta a Tucocel C.A. para renovar.";
+        errEl.style.display = "block";
+        localStorage.removeItem(SESSION_KEY);
+        return;
+      }
+
+      const devices = Array.isArray(data.devices) ? data.devices : [];
+      if (!devices.includes(THIS_DEVICE_ID)) {
+        if (devices.length >= 2) {
+          errEl.textContent = "📱 Límite alcanzado: Esta Key ya está activa en 2 teléfonos (2/2).";
+          errEl.style.display = "block";
+          localStorage.removeItem(SESSION_KEY);
+          return;
+        }
+        devices.push(THIS_DEVICE_ID);
+        await docRef.update({ devices: devices, lastAccess: Date.now() });
+        data.devices = devices;
+      }
+
+      errEl.style.display = "none";
+      currentRole = "CLIENT";
+      currentClientKey = rawKey;
+      currentClientMeta = data;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ role: "CLIENT", clientKey: rawKey }));
+
+      await loadClientInventoryFromCloud(rawKey, data);
+      enterAppShell();
+      showToast(`✅ Bienvenido ${data.name} (${daysLeft} días activos)`);
+    } catch (e) {
+      errEl.textContent = "⚠️ Error verificando licencia: " + e.message;
+      errEl.style.display = "block";
+    }
+  }
+
+  function logoutSession() {
+    if (!confirm("¿Cerrar sesión y volver a la pantalla de inicio?")) return;
+    localStorage.removeItem(SESSION_KEY);
+    currentRole = null;
+    currentClientKey = null;
+    currentClientMeta = null;
+    document.getElementById("appShell").classList.remove("active");
+    document.getElementById("authScreen").classList.remove("hidden");
+    document.getElementById("clientKeyInput").value = "";
+    document.getElementById("masterLoginInput").value = "";
+  }
+
+  function enterAppShell() {
+    document.getElementById("authScreen").classList.add("hidden");
+    document.getElementById("appShell").classList.add("active");
+
+    const badgeEl = document.getElementById("sessionStatusBadge");
+    const masterBtn = document.getElementById("topMasterBtn");
+
+    if (isOwnerMode()) {
+      badgeEl.textContent = "👑 Modo Máster";
+      masterBtn.style.display = "inline-flex";
+    } else {
+      const days = calcRemainingDays(currentClientMeta?.expiresAt);
+      badgeEl.textContent = `🔑 ${currentClientKey} (${days}d)`;
+      masterBtn.style.display = "none";
+    }
+
+    selectedCategory = "ALL";
+    statusFilter = "ALL";
+    expandedCategories.clear();
+    syncControlsFromState();
+    updateHeaderClock();
+    renderAll(true);
+  }
+
+  /* ==================== CLOUD STORAGE ==================== */
+  function getBlankClientState(meta) {
+    return {
+      storeInfo: {
+        autoGreeting: true,
+        customGreeting: "",
+        showDateTime: true,
+        title: meta?.name || "Mi Lista de Precios",
+        address: meta?.address || "",
+        phone1: meta?.phone || "",
+        phone2: "",
+        phone3: "",
+        showBajoPedido: false,
+        bajoPedidoText: "",
+        footer: "✨ Precios sujetos a cambio sin previo aviso 📲"
+      },
+      settings: {
+        copRate: 3500,
+        profitUsd: 0,
+        currencyMode: "BOTH",
+        arrowStyle: "TRIANGLE",
+        showDiff: false,
+        includeAgotados: true
+      },
+      categories: []
+    };
+  }
+
+  async function loadMasterInventoryFromCloud() {
+    const cacheKey = LOCAL_CACHE_PREFIX + "MASTER";
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) appState = JSON.parse(cached);
+    } catch (e) {}
+
+    if (!db) return;
+    try {
+      const docRef = db.collection(ROOT_COL).doc("sistema").collection("inventarios").doc("MASTER");
+      const snap = await docRef.get();
+      if (snap.exists && snap.data().payload) {
+        appState = JSON.parse(snap.data().payload);
+        localStorage.setItem(cacheKey, JSON.stringify(appState));
+      } else {
+        appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        await docRef.set({ payload: JSON.stringify(appState), updatedAt: Date.now() });
+      }
+    } catch (e) {
+      console.error("Error cargando inventario Master:", e);
+    }
+  }
+
+  async function loadClientInventoryFromCloud(clientKey, meta) {
+    const cacheKey = LOCAL_CACHE_PREFIX + clientKey;
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) appState = JSON.parse(cached);
+    } catch (e) {}
+
+    if (!db) return;
+    try {
+      const docRef = db.collection(ROOT_COL).doc("sistema").collection("inventarios").doc(clientKey);
+      const snap = await docRef.get();
+      if (snap.exists && snap.data().payload) {
+        appState = JSON.parse(snap.data().payload);
+        localStorage.setItem(cacheKey, JSON.stringify(appState));
+      } else {
+        appState = getBlankClientState(meta);
+        await docRef.set({ payload: JSON.stringify(appState), updatedAt: Date.now() });
+      }
+    } catch (e) {
+      console.error("Error cargando inventario Cliente:", e);
+    }
+  }
+
+  function saveState() {
+    const docId = isOwnerMode() ? "MASTER" : currentClientKey;
+    if (!docId) return;
+
+    const jsonStr = JSON.stringify(appState);
+    try {
+      localStorage.setItem(LOCAL_CACHE_PREFIX + docId, jsonStr);
+    } catch (e) {}
+
+    if (!db) return;
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+      try {
+        await db.collection(ROOT_COL).doc("sistema").collection("inventarios").doc(docId).set({
+          payload: jsonStr,
+          updatedAt: Date.now()
+        });
+      } catch (e) {
+        console.error("Error guardando en Firebase:", e);
+      }
+    }, 650);
+  }
+
+  /* ==================== MASTER CONTROL PANEL ==================== */
+  async function openMasterPanel() {
+    if (!isOwnerMode()) return;
+    openModal("masterPanelModal");
+    await refreshMasterData();
+  }
+
+  async function refreshMasterData() {
+    if (!db) return;
+    try {
+      const reqSnap = await db.collection(ROOT_COL).doc("sistema").collection("solicitudes").where("status", "==", "PENDING").get();
+      const pendingList = [];
+      reqSnap.forEach(d => pendingList.push(d.data()));
+      pendingList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      document.getElementById("pendingCountBadge").textContent = pendingList.length;
+      const pendEl = document.getElementById("pendingClientsList");
+
+      if (pendingList.length === 0) {
+        pendEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); text-align:center; padding:8px;">No hay solicitudes pendientes.</div>`;
+      } else {
+        pendEl.innerHTML = pendingList.map(r => `
+          <div class="client-card">
+            <div class="client-card-top">
+              <div>
+                <div style="font-size:0.82rem; font-weight:800; color:#fff;">${r.name}</div>
+                <div style="font-size:0.72rem; color:#38bdf8;">📞 ${r.phone} • 📍 ${r.address}</div>
+              </div>
+              <button class="icon-btn" title="Descartar" onclick="deletePendingRequest('${r.id}')">🗑️</button>
+            </div>
+            <button class="btn btn-whatsapp btn-sm" style="width:100%;" onclick="approvePendingRequest('${r.id}')">
+              ✅ Aprobar, Generar Key (365 Días) y Enviar
+            </button>
+          </div>
+        `).join("");
+      }
+
+      const cliSnap = await db.collection(ROOT_COL).doc("sistema").collection("clientes").get();
+      allClientsCache = [];
+      cliSnap.forEach(d => allClientsCache.push(d.data()));
+      allClientsCache.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      document.getElementById("activeClientsCountBadge").textContent = allClientsCache.length;
+      const actEl = document.getElementById("activeClientsList");
+
+      if (allClientsCache.length === 0) {
+        actEl.innerHTML = `<div style="font-size:0.74rem; color:var(--text-muted); text-align:center; padding:8px;">Aún no hay clientes activados.</div>`;
+      } else {
+        actEl.innerHTML = allClientsCache.map(c => {
+          const days = calcRemainingDays(c.expiresAt);
+          const devCount = Array.isArray(c.devices) ? c.devices.length : 0;
+          const isSusp = c.status === "SUSPENDED";
+          const statusColor = isSusp ? "#fca5a5" : (days <= 15 ? "#fbbf24" : "#6ee7b7");
+          const statusLabel = isSusp ? "SUSPENDIDA" : `${days} días restantes`;
+
+          return `
+            <div class="client-card ${isSusp ? 'suspended' : ''}">
+              <div class="client-card-top">
+                <div style="min-width:0; flex:1;">
+                  <div style="font-size:0.82rem; font-weight:800; color:#fff;">${c.name} <span style="color:#94a3b8; font-weight:500;">(${c.phone})</span></div>
+                  <div style="font-size:0.74rem; font-weight:900; color:#38bdf8; font-family:monospace;">🔑 ${c.key}</div>
+                  <div style="font-size:0.68rem; color:${statusColor}; font-weight:700;">⏳ ${statusLabel} • 📱 ${devCount}/2 equipos</div>
+                </div>
+              </div>
+              <div class="client-card-actions">
+                <button class="btn btn-whatsapp btn-sm" onclick="sendKeyToClientWa('${c.key}')">📲 Enviar Key</button>
+                <button class="btn btn-ghost btn-sm" onclick="renewClientYear('${c.key}')">🔄 +365d</button>
+                <button class="btn btn-ghost btn-sm" onclick="resetClientDevices('${c.key}')">📱 Liberar Equipos</button>
+                <button class="btn ${isSusp ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="toggleClientStatus('${c.key}', '${c.status}')">
+                  ${isSusp ? '▶️ Activar' : '⏸️ Pausar'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    } catch (e) {
+      console.error("Error cargando clientes:", e);
+    }
+  }
+
+  function generateNextClientKey() {
+    let maxNum = 0;
+    allClientsCache.forEach(c => {
+      const m = (c.key || "").match(/CLIENTETCL-(\d+)/);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxNum) maxNum = n;
+      }
+    });
+    const next = String(maxNum + 1).padStart(4, "0");
+    return `CLIENTETCL-${next}`;
+  }
+
+  async function createClientLicenseManual() {
+    const name = document.getElementById("newClientName").value.trim();
+    const phone = document.getElementById("newClientPhone").value.trim();
+    const address = document.getElementById("newClientAddress").value.trim();
+
+    if (!name || !phone) {
+      alert("Escribe al menos el Nombre y Teléfono del cliente.");
+      return;
+    }
+
+    await refreshMasterData();
+    const newKey = generateNextClientKey();
+    const now = Date.now();
+    const expiresAt = now + 365 * 24 * 60 * 60 * 1000;
+
+    const clientDoc = {
+      key: newKey,
+      name,
+      phone,
+      address,
+      status: "ACTIVE",
+      devices: [],
+      createdAt: now,
+      expiresAt
+    };
+
+    try {
+      await db.collection(ROOT_COL).doc("sistema").collection("clientes").doc(newKey).set(clientDoc);
+      document.getElementById("newClientName").value = "";
+      document.getElementById("newClientPhone").value = "";
+      document.getElementById("newClientAddress").value = "";
+      await refreshMasterData();
+      showToast(`✅ Licencia creada: ${newKey}`);
+      sendKeyToClientWa(newKey);
+    } catch (e) {
+      alert("Error creando licencia: " + e.message);
+    }
+  }
+
+  async function approvePendingRequest(reqId) {
+    if (!db) return;
+    try {
+      const reqRef = db.collection(ROOT_COL).doc("sistema").collection("solicitudes").doc(reqId);
+      const snap = await reqRef.get();
+      if (!snap.exists) return;
+      const r = snap.data();
+
+      await refreshMasterData();
+      const newKey = generateNextClientKey();
+      const now = Date.now();
+      const expiresAt = now + 365 * 24 * 60 * 60 * 1000;
+
+      const clientDoc = {
+        key: newKey,
+        name: r.name,
+        phone: r.phone,
+        address: r.address || "",
+        status: "ACTIVE",
+        devices: [],
+        createdAt: now,
+        expiresAt
+      };
+
+      await db.collection(ROOT_COL).doc("sistema").collection("clientes").doc(newKey).set(clientDoc);
+      await reqRef.update({ status: "APPROVED", assignedKey: newKey });
+      await refreshMasterData();
+      showToast(`✅ Aprobado con Key: ${newKey}`);
+      sendKeyToClientWa(newKey);
+    } catch (e) {
+      alert("Error aprobando solicitud: " + e.message);
+    }
+  }
+
+  async function deletePendingRequest(reqId) {
+    if (!confirm("¿Eliminar esta solicitud?")) return;
+    await db.collection(ROOT_COL).doc("sistema").collection("solicitudes").doc(reqId).delete();
+    await refreshMasterData();
+  }
+
+  function sendKeyToClientWa(key) {
+    const c = allClientsCache.find(x => x.key === key);
+    if (!c) return;
+    const expDate = new Date(c.expiresAt).toLocaleDateString("es-VE");
+    const msg =
+      `🎉 *¡BIENVENIDO A LISTAS DE PRECIOS TCL WHATSAPP!* ⚡\n\n` +
+      `Hola *${c.name}*, tu suscripción anual (365 días) ya está activa.\n\n` +
+      `🔑 *Tu Key de Acceso:* \`${c.key}\`\n` +
+      `📱 *Dispositivos permitidos:* Hasta 2 teléfonos\n` +
+      `📅 *Válida hasta:* ${expDate}\n\n` +
+      `Abre la aplicación, ingresa tu Key en *Acceso al Cliente* y comienza a gestionar tus listas de precios.\n\n` +
+      `_Desarrollado por Tucocel C.A. & PublionlineMK_`;
+    openWhatsAppChooser(msg, c.phone);
+  }
+
+  function sendRegistrationFormLink() {
+    const baseUrl = window.location.href.split("?")[0];
+    const regLink = baseUrl.startsWith("http") ? `${baseUrl}?registro=1` : "";
+    const linkLine = regLink ? `\n🔗 *Link de Registro:* ${regLink}\n` : "";
+    const msg =
+      `⚡ *LISTAS DE PRECIOS TCL WHATSAPP* ⚡\n\n` +
+      `Gestiona tus listas de precios en Dólares y Pesos con alertas automáticas de subida/bajada listas para WhatsApp.\n` +
+      `${linkLine}\n` +
+      `Para activar tu licencia anual (365 días, hasta 2 teléfonos), respóndeme con estos datos:\n` +
+      `1️⃣ *Nombre / Tienda:*\n` +
+      `2️⃣ *Teléfono:*\n` +
+      `3️⃣ *Ciudad / Dirección:*`;
+    openWhatsAppChooser(msg, "");
+  }
+
+  async function renewClientYear(key) {
+    if (!confirm(`¿Renovar por 365 días adicionales la licencia ${key}?`)) return;
+    const ref = db.collection(ROOT_COL).doc("sistema").collection("clientes").doc(key);
+    const snap = await ref.get();
+    if (!snap.exists) return;
+    const base = Math.max(Date.now(), snap.data().expiresAt || Date.now());
+    const newExp = base + 365 * 24 * 60 * 60 * 1000;
+    await ref.update({ expiresAt: newExp, status: "ACTIVE" });
+    await refreshMasterData();
+    showToast("🔄 Renovado por 365 días más");
+  }
+
+  async function resetClientDevices(key) {
+    if (!confirm(`¿Liberar los equipos vinculados a ${key} para que pueda iniciar sesión en nuevos teléfonos?`)) return;
+    await db.collection(ROOT_COL).doc("sistema").collection("clientes").doc(key).update({ devices: [] });
+    await refreshMasterData();
+    showToast("📱 Cupos de equipos liberados (0/2)");
+  }
+
+  async function toggleClientStatus(key, currentStatus) {
+    const next = currentStatus === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
+    await db.collection(ROOT_COL).doc("sistema").collection("clientes").doc(key).update({ status: next });
+    await refreshMasterData();
+    showToast(next === "ACTIVE" ? "▶️ Licencia activada" : "⏸️ Licencia suspendida");
+  }
+
+  function masterResetOwnToZero() {
+    if (!confirm("⚠️ ¿Vaciar tu inventario Máster y dejarlo en cero?")) return;
+    appState = getBlankClientState({ name: "TUCOCEL C.A." });
+    selectedCategory = "ALL";
+    statusFilter = "ALL";
+    expandedCategories.clear();
+    saveState();
+    syncControlsFromState();
+    renderAll(true);
+    closeModal("masterPanelModal");
+    showToast("🔄 Tu inventario quedó en cero");
+  }
+
+  function masterRestoreDefaultList() {
+    if (!confirm("¿Cargar la lista base completa con las 15 marcas en tu sesión Máster?")) return;
+    appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    selectedCategory = "ALL";
+    statusFilter = "ALL";
+    expandedCategories.clear();
+    saveState();
+    syncControlsFromState();
+    renderAll(true);
+    closeModal("masterPanelModal");
+    showToast("📦 Lista base cargada");
+  }
+
+  /* ==================== BUSINESS LOGIC ==================== */
+  function isOwnerMode() {
+    return currentRole === "MASTER";
+  }
+
+  function scrollToPreview() {
+    document.getElementById("whatsappSection").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function getFinalSaleUsd(baseUsd) {
+    if (baseUsd === null || baseUsd === undefined || isNaN(baseUsd)) return null;
+    const profit = isOwnerMode() ? (Number(appState.settings.profitUsd) || 0) : 0;
+    return +(baseUsd + profit).toFixed(2);
+  }
+
+  function formatCOPFromFinalUsd(finalUsd) {
+    if (finalUsd === null || finalUsd === undefined || isNaN(finalUsd)) return null;
+    const rate = Number(appState.settings.copRate) || 3500;
+    return Math.round(finalUsd * rate).toLocaleString("es-CO");
+  }
+
+  function getPriceTrend(item) {
+    if (item.price === null || item.price === undefined) return "AGOTADO";
+    if (item.isNew) return "NEW";
+    if (item.prevPrice === null || item.prevPrice === undefined) return "SAME";
+    if (item.price > item.prevPrice) return "UP";
+    if (item.price < item.prevPrice) return "DOWN";
+    return "SAME";
+  }
+
+  function getTrendEmoji(trend) {
+    const style = appState.settings.arrowStyle;
+    if (trend === "NEW") return "🆕";
+    if (trend === "UP") {
+      if (style === "CHART") return "📈";
+      if (style === "ARROW") return "⬆️";
+      return "🔺";
+    }
+    if (trend === "DOWN") {
+      if (style === "CHART") return "📉";
+      if (style === "ARROW") return "⬇️";
+      return "🔻";
+    }
+    return "";
+  }
+
+  function openVitrinaChangesModal() {
+    const listEl = document.getElementById("vitrinaChangesList");
+    if (!lastVitrinaChangedItems || lastVitrinaChangedItems.length === 0) {
+      listEl.innerHTML = `<div style="font-size:0.78rem; color:var(--text-muted); text-align:center; padding:12px;">No hay cambios recientes en equipos de vitrina.</div>`;
+    } else {
+      listEl.innerHTML = lastVitrinaChangedItems.map(ch => {
+        const isUp = ch.newPrice > ch.oldPrice;
+        const diff = Math.abs(+(ch.newPrice - ch.oldPrice).toFixed(2));
+        return `
+          <div class="vitrina-popup-item">
+            <div style="font-weight:800; color:#fff;">🏪 ${ch.name} <span style="color:#94a3b8; font-weight:500;">(${ch.brand})</span></div>
+            <div style="margin-top:3px; color:${isUp ? '#fca5a5' : '#6ee7b7'}; font-weight:700;">
+              ${isUp ? '🔺 Subió' : '🔻 Bajó'} $${diff} — Antes: $${ch.oldPrice} → Ahora: $${ch.newPrice}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    openModal("vitrinaChangesModal");
+  }
+
+  /* ==================== WHITE SHEET INJECTOR ==================== */
+  function openInjectSheetModal() {
+    document.getElementById("injectTextarea").value = "";
+    const marginBar = document.getElementById("injectMarginBar");
+    if (isOwnerMode()) {
+      marginBar.style.display = "flex";
+      document.getElementById("injectProfitInput").value = appState.settings.profitUsd || 0;
+    } else {
+      marginBar.style.display = "none";
+    }
+    openModal("injectSheetModal");
+    setTimeout(() => document.getElementById("injectTextarea").focus(), 120);
+  }
+
+  function normalizeModelKey(name) {
+    return (name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  function processInjectedList() {
+    const raw = document.getElementById("injectTextarea").value;
+    if (!raw.trim()) {
+      alert("Pega una lista de precios en la hoja blanca antes de procesar.");
+      return;
+    }
+
+    if (isOwnerMode()) {
+      const sheetProfit = parseFloat(document.getElementById("injectProfitInput").value);
+      if (!isNaN(sheetProfit) && sheetProfit >= 0) {
+        appState.settings.profitUsd = sheetProfit;
+        document.getElementById("profitUsdInput").value = sheetProfit;
+      }
+    }
+
+    const existingMap = new Map();
+    appState.categories.forEach(cat => {
+      cat.items.forEach(item => {
+        existingMap.set(normalizeModelKey(item.name), item);
+      });
+    });
+
+    const hadPreviousList = existingMap.size > 0;
+    const replaceAll = document.getElementById("injectReplaceCheck").checked;
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+
+    const parsedPhones = [];
+    let parsedTitle = "";
+    let parsedAddress = "";
+
+    const knownBrands = [
+      "TECNO", "INFINIX", "REDMI", "XIAOMI", "POCO", "SAMSUNG", "MOTOROLA", "MOTO",
+      "HONOR", "BLU", "ZTE", "OUKITEL", "MHORSE", "ALCATEL", "TABLET", "TABLETS",
+      "IPHONE", "APPLE", "REALME", "OPPO", "HUAWEI", "NOKIA", "VIVO", "TCL",
+      "MINI UPS", "UPS", "TV", "STREAMING", "ACCESORIOS", "SMARTWATCH", "AUDIFONOS", "LAPTOP"
+    ];
+
+    const newCategories = [];
+    let currentCat = null;
+    lastVitrinaChangedItems = [];
+    let newlyDetectedCount = 0;
+
+    function extractLeadingEmoji(str) {
+      const m = str.match(/^([\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{FE0F}\u{200D}]+)/u);
+      return m ? m[1] : "";
+    }
+
+    function cleanBrandTitle(str) {
+      return str
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2300}-\u{23FF}\u{FE0F}]/gu, "")
+        .replace(/['"’”‘“*_`•\-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parsePriceFromLine(line) {
+      const withoutCop = line.replace(/\|\s*\*?\$?[\d.,]+\s*COP\*?/gi, "").trim();
+
+      if (/\*?AGOTADO\*?/i.test(withoutCop)) {
+        const cleaned = withoutCop
+          .replace(/[.…\s]*\*?AGOTADO\*?\s*[❌✖️]?/gi, "")
+          .trim();
+        return { price: null, cleanedName: cleaned, isExplicitAgotado: true };
+      }
+
+      let m = withoutCop.match(/(?:^|[\s.…`*])\*?(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d{1,2})?)\s*[`*]*\$\*?/);
+      if (!m) {
+        m = withoutCop.match(/\*?\$\s*(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d{1,2})?)\*?/);
+      }
+      if (!m) return { price: null, cleanedName: withoutCop, isExplicitAgotado: false };
+
+      let numStr = m[1];
+      if (/^\d{1,3}(\.\d{3})+$/.test(numStr)) {
+        numStr = numStr.replace(/\./g, "");
+      } else {
+        numStr = numStr.replace(",", ".");
+      }
+      const priceVal = parseFloat(numStr);
+      const idx = withoutCop.indexOf(m[0]);
+      const cleanedName = (idx >= 0 ? withoutCop.slice(0, idx) : withoutCop.replace(m[0], " ")).trim();
+      return { price: isNaN(priceVal) ? null : priceVal, cleanedName, isExplicitAgotado: false };
+    }
+
+    let itemCounter = 1;
+
+    lines.forEach(line => {
+      if (/^[━═\-_=*~•\s]{4,}$/.test(line)) return;
+
+      const lower = line.toLowerCase();
+      if (
+        line.startsWith("📅") ||
+        line.startsWith("💱") ||
+        line.startsWith("✨") ||
+        /^_.*_$/.test(line) ||
+        /^(fecha:|tasa del d[ií]a|precios sujetos|equipos disponibles bajo pedido|consultar disponibilidad)/i.test(lower.replace(/[*_📅💱✨📦]/g, "").trim())
+      ) {
+        return;
+      }
+
+      const phoneMatch = line.match(/(?:04\d{2}|02\d{2}|\+?\d{1,3})[\s\-]?\d{3}[\s\-]?\d{4}/g);
+      if (phoneMatch && !line.includes("$") && (line.includes("☎️") || line.includes("📞") || line.includes("📲") || !currentCat)) {
+        phoneMatch.forEach(p => {
+          if (parsedPhones.length < 3 && !parsedPhones.includes(p)) parsedPhones.push(p);
+        });
+        return;
+      }
+
+      if (!currentCat) {
+        if (/^\*?(buenos d[ií]as|buenas tardes|buenas noches|hola|saludos)/i.test(lower)) return;
+        if (line.startsWith("🏪") || (/^(lista actualizada|lista de|lista tel[eé]fonos|cat[aá]logo)/i.test(lower.replace(/[*]/g, "")) && !line.includes("$"))) {
+          const cleanTitle = line.replace(/[*📋🏪]/g, "").trim();
+          if (cleanTitle && (!parsedTitle || lower.includes("tel"))) {
+            parsedTitle = cleanTitle;
+          }
+          return;
+        }
+        if ((line.startsWith("📍") || /^(dir|ubicaci[oó]n|c\.c|av\.|calle|centro)/i.test(lower)) && /(c\.c|calle|av|local|centro|piso|edificio|dir|ubicaci[oó]n)/i.test(lower)) {
+          parsedAddress = line.replace(/^📍\s*/, "").trim();
+          return;
+        }
+      }
+
+      const { price, cleanedName, isExplicitAgotado } = parsePriceFromLine(line);
+      const plainCandidate = cleanBrandTitle(line);
+      const upperCandidate = plainCandidate.toUpperCase();
+
+      const hasSpecs = /\b\d+\s*\/\s*\d+|\b\d+\s*(gb|tb|mah)\b/i.test(line);
+      const startsWithItemEmoji = /^(📱|🔋|📡|📺)/.test(line);
+      const isKnownBrand = knownBrands.some(b => upperCandidate === b || (upperCandidate.includes(b) && upperCandidate.length <= b.length + 5));
+
+      if (price === null && !isExplicitAgotado && !hasSpecs && plainCandidate.length >= 2 && plainCandidate.length <= 28 && (!startsWithItemEmoji || isKnownBrand)) {
+        const icon = extractLeadingEmoji(line) || "📱";
+        currentCat = {
+          id: "cat-" + Date.now() + "-" + newCategories.length,
+          name: plainCandidate,
+          icon: icon,
+          items: []
+        };
+        newCategories.push(currentCat);
+        return;
+      }
+
+      if (line.startsWith("📡") || line.startsWith("📺")) {
+        if (!currentCat || !currentCat.name.toUpperCase().includes("TV")) {
+          currentCat = {
+            id: "cat-" + Date.now() + "-" + newCategories.length,
+            name: "TV & STREAMING",
+            icon: "📡",
+            items: []
+          };
+          newCategories.push(currentCat);
+        }
+      }
+
+      if (!currentCat) {
+        currentCat = {
+          id: "cat-" + Date.now() + "-gen",
+          name: "EQUIPOS",
+          icon: "📱",
+          items: []
+        };
+        newCategories.push(currentCat);
+      }
+
+      let itemName = cleanedName
+        .replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\s•\-*]+/gu, "")
+        .replace(/\s*(?:\*?NUEVO EQUIPO\*?|--|🔺|🔻|📈|📉|⬆️|⬇️|🆕|❌).*$/giu, "")
+        .replace(/[.…`*]+$/g, "")
+        .replace(/\.{2,}/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (!itemName) return;
+
+      const prevMatch = existingMap.get(normalizeModelKey(itemName));
+      let prevPrice = price;
+      let inVitrina = false;
+      let isNewItem = false;
+
+      if (prevMatch) {
+        // Existed in the previous list -> NOT new anymore!
+        inVitrina = !!prevMatch.inVitrina;
+        prevPrice = (prevMatch.price !== null && prevMatch.price !== undefined) ? prevMatch.price : price;
+        isNewItem = false;
+        if (isOwnerMode() && inVitrina && price !== null && prevPrice !== null && price !== prevPrice) {
+          lastVitrinaChangedItems.push({
+            name: itemName,
+            brand: currentCat.name,
+            oldPrice: prevPrice,
+            newPrice: price
+          });
+        }
+      } else if (hadPreviousList) {
+        // Brand new model detected compared to previous list!
+        isNewItem = true;
+        newlyDetectedCount++;
+      }
+
+      currentCat.items.push({
+        id: "inj-" + Date.now() + "-" + (itemCounter++),
+        name: itemName,
+        price: price,
+        prevPrice: prevPrice,
+        isNew: isNewItem,
+        inVitrina: inVitrina,
+        visible: true
+      });
+    });
+
+    if (newCategories.length === 0) {
+      alert("No se pudieron detectar equipos en el texto pegado. Verifica el formato.");
+      return;
+    }
+
+    if (replaceAll) {
+      appState.categories = newCategories;
+    } else {
+      appState.categories = appState.categories.concat(newCategories);
+    }
+
+    if (parsedTitle && (!appState.storeInfo.title || appState.storeInfo.title === "Mi Lista de Precios")) {
+      appState.storeInfo.title = parsedTitle;
+    }
+    if (parsedAddress && !appState.storeInfo.address) appState.storeInfo.address = parsedAddress;
+    if (parsedPhones[0] && !appState.storeInfo.phone1) appState.storeInfo.phone1 = parsedPhones[0];
+    if (parsedPhones[1] && !appState.storeInfo.phone2) appState.storeInfo.phone2 = parsedPhones[1];
+    if (parsedPhones[2] && !appState.storeInfo.phone3) appState.storeInfo.phone3 = parsedPhones[2];
+
+    selectedCategory = "ALL";
+    statusFilter = "ALL";
+    expandedCategories.clear();
+    saveState();
+    closeModal("injectSheetModal");
+    renderAll(true);
+
+    if (lastVitrinaChangedItems.length > 0) {
+      openVitrinaChangesModal();
+    } else if (newlyDetectedCount > 0) {
+      showToast(`🆕 ¡Lista procesada! Se detectaron ${newlyDetectedCount} equipo(s) nuevo(s)`);
+    } else {
+      const totalAdded = newCategories.reduce((acc, c) => acc + c.items.length, 0);
+      showToast(`✅ Lista procesada: ${newCategories.length} marcas y ${totalAdded} equipos`);
+    }
+  }
+
+  /* ==================== WHITE SHEET TEXT EDITOR ==================== */
+  function openWhiteTextEditor(field) {
+    activeWhiteEditorField = field;
+    const titleEl = document.getElementById("whiteEditorTitle");
+    const subEl = document.getElementById("whiteEditorSub");
+    const taEl = document.getElementById("whiteEditorTextarea");
+
+    if (field === "bajoPedido") {
+      titleEl.textContent = "📦 Mensaje de Bajo Pedido / Disponibilidad";
+      subEl.textContent = "Edita el aviso de tiempos de entrega o consulta de disponibilidad:";
+      taEl.value = tempBajoPedidoText;
+    } else {
+      titleEl.textContent = "📝 Pie de Mensaje de la Lista";
+      subEl.textContent = "Edita el texto final que aparece al pie de tu lista de WhatsApp:";
+      taEl.value = tempFooterText;
+    }
+    openModal("whiteTextEditorModal");
+    setTimeout(() => taEl.focus(), 120);
+  }
+
+  function applyWhiteTextEditor() {
+    const val = document.getElementById("whiteEditorTextarea").value.trim();
+    if (activeWhiteEditorField === "bajoPedido") {
+      tempBajoPedidoText = val;
+      document.getElementById("bajoPedidoPreviewLine").textContent = val || "(Vacío - toca para escribir)";
+    } else if (activeWhiteEditorField === "footer") {
+      tempFooterText = val;
+      document.getElementById("footerPreviewLine").textContent = val || "(Vacío - toca para escribir)";
+    }
+    closeModal("whiteTextEditorModal");
+  }
+
+  /* ==================== INVENTORY ACTIONS ==================== */
+  function setStatusFilter(filter) {
+    statusFilter = filter;
+    document.querySelectorAll(".stat-card").forEach(c => c.classList.remove("active-filter"));
+    const el = document.getElementById("filter-" + filter);
+    if (el) el.classList.add("active-filter");
+    renderAll(true);
+  }
+
+  function selectCategory(catId) {
+    selectedCategory = catId;
+    if (catId !== "ALL") expandedCategories.add(catId);
+    renderAll(true);
+  }
+
+  function toggleCategoryAccordion(catId) {
+    if (expandedCategories.has(catId)) expandedCategories.delete(catId);
+    else expandedCategories.add(catId);
+    renderAll(true);
+  }
+
+  function updateItemPrice(catId, itemId, valStr) {
+    const cat = appState.categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (!item) return;
+
+    const trimmed = valStr.trim();
+    const newPrice = trimmed === "" ? null : parseFloat(trimmed);
+    if (newPrice !== null && isNaN(newPrice)) return;
+
+    if (item.prevPrice === null && newPrice !== null) item.prevPrice = newPrice;
+    item.price = newPrice;
+    saveState();
+    renderAll(false);
+  }
+
+  function handlePriceKeydown(e, currentInput) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const allInputs = Array.from(document.querySelectorAll(".price-input"));
+      const idx = allInputs.indexOf(currentInput);
+      if (idx >= 0 && idx < allInputs.length - 1) {
+        allInputs[idx + 1].focus();
+        allInputs[idx + 1].select();
+      } else {
+        currentInput.blur();
+      }
+    }
+  }
+
+  function clearItemArrow(catId, itemId) {
+    const cat = appState.categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (!item) return;
+    item.prevPrice = item.price;
+    item.isNew = false;
+    saveState();
+    renderAll(true);
+    showToast("✔️ Precio fijado como base");
+  }
+
+  function toggleVitrina(catId, itemId) {
+    const cat = appState.categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (!item) return;
+    item.inVitrina = !item.inVitrina;
+    saveState();
+    renderAll(true);
+    showToast(item.inVitrina ? "🏪 Marcado En Vitrina" : "Quitado de Vitrina");
+  }
+
+  function toggleVisibility(catId, itemId) {
+    const cat = appState.categories.find(c => c.id === catId);
+    if (!cat) return;
+    const item = cat.items.find(i => i.id === itemId);
+    if (!item) return;
+    item.visible = item.visible === false ? true : false;
+    saveState();
+    renderAll(true);
+  }
+
+  function deleteItem(catId, itemId) {
+    const cat = appState.categories.find(c => c.id === catId);
+    if (!cat) return;
+    if (!confirm("¿Eliminar este equipo de la lista?")) return;
+    cat.items = cat.items.filter(i => i.id !== itemId);
+    saveState();
+    renderAll(true);
+    showToast("🗑️ Equipo eliminado");
+  }
+
+  function deleteBrand(e, catId) {
+    e.stopPropagation();
+    const cat = appState.categories.find(c => c.id === catId);
+    if (!cat) return;
+    if (!confirm(`¿Eliminar la marca "${cat.name}" y todos sus equipos?`)) return;
+    appState.categories = appState.categories.filter(c => c.id !== catId);
+    if (selectedCategory === catId) selectedCategory = "ALL";
+    expandedCategories.delete(catId);
+    saveState();
+    renderAll(true);
+    showToast("🗑️ Marca eliminada");
+  }
+
+  function confirmResetArrows() {
+    if (!confirm("¿Fijar todos los precios actuales como base y quitar las etiquetas de Nuevo Equipo / subida / bajada?")) return;
+    appState.categories.forEach(cat => {
+      cat.items.forEach(item => {
+        item.prevPrice = item.price;
+        item.isNew = false;
+      });
+    });
+    saveState();
+    renderAll(true);
+    showToast("✔️ Precios actuales fijados como base");
+  }
+
+  /* ==================== MODALS ==================== */
+  function openModal(id) {
+    document.getElementById(id).classList.add("open");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function openAddItemModal(preCatId = null, editItemId = null) {
+    if (appState.categories.length === 0) {
+      alert("Primero crea una marca/categoría (botón '🏷️ Marca').");
+      openAddBrandModal();
+      return;
+    }
+    const sel = document.getElementById("itemCatSelect");
+    sel.innerHTML = appState.categories.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join("");
+    if (preCatId) sel.value = preCatId;
+
+    document.getElementById("modalVitrinaLabel").style.display = isOwnerMode() ? "flex" : "none";
+
+    if (editItemId && preCatId) {
+      const cat = appState.categories.find(c => c.id === preCatId);
+      const item = cat.items.find(i => i.id === editItemId);
+      document.getElementById("itemModalTitle").textContent = "✏️ Editar Equipo";
+      document.getElementById("editItemCatId").value = preCatId;
+      document.getElementById("editItemId").value = editItemId;
+      document.getElementById("itemNameInput").value = item.name;
+      document.getElementById("itemPriceInput").value = item.price !== null ? item.price : "";
+      document.getElementById("itemInVitrinaCheck").checked = !!item.inVitrina;
+      document.getElementById("itemIsNewCheck").checked = !!item.isNew;
+      document.getElementById("itemVisibleCheck").checked = item.visible !== false;
+    } else {
+      document.getElementById("itemModalTitle").textContent = "➕ Agregar Nuevo Equipo";
+      document.getElementById("editItemCatId").value = "";
+      document.getElementById("editItemId").value = "";
+      document.getElementById("itemNameInput").value = "";
+      document.getElementById("itemPriceInput").value = "";
+      document.getElementById("itemInVitrinaCheck").checked = false;
+      document.getElementById("itemIsNewCheck").checked = true;
+      document.getElementById("itemVisibleCheck").checked = true;
+    }
+    openModal("itemModal");
+  }
+
+  function saveItemForm() {
+    const targetCatId = document.getElementById("itemCatSelect").value;
+    const origCatId = document.getElementById("editItemCatId").value;
+    const editItemId = document.getElementById("editItemId").value;
+    const name = document.getElementById("itemNameInput").value.trim();
+    const priceStr = document.getElementById("itemPriceInput").value.trim();
+    const price = priceStr === "" ? null : parseFloat(priceStr);
+    const inVitrina = isOwnerMode() ? document.getElementById("itemInVitrinaCheck").checked : false;
+    const isNew = document.getElementById("itemIsNewCheck").checked;
+    const visible = document.getElementById("itemVisibleCheck").checked;
+
+    if (!name) {
+      alert("Escribe el nombre del equipo.");
+      return;
+    }
+
+    if (editItemId) {
+      const oldCat = appState.categories.find(c => c.id === origCatId);
+      const itemIdx = oldCat.items.findIndex(i => i.id === editItemId);
+      const item = oldCat.items[itemIdx];
+      item.name = name;
+      if (item.prevPrice === null && price !== null) item.prevPrice = price;
+      item.price = price;
+      if (isOwnerMode()) item.inVitrina = inVitrina;
+      item.isNew = isNew;
+      item.visible = visible;
+
+      if (origCatId !== targetCatId) {
+        oldCat.items.splice(itemIdx, 1);
+        appState.categories.find(c => c.id === targetCatId).items.push(item);
+      }
+      showToast("✅ Equipo actualizado");
+    } else {
+      const targetCat = appState.categories.find(c => c.id === targetCatId);
+      targetCat.items.push({
+        id: "item-" + Date.now(),
+        name,
+        price,
+        prevPrice: price,
+        inVitrina,
+        isNew,
+        visible
+      });
+      expandedCategories.add(targetCatId);
+      showToast("🆕 Agregado a " + targetCat.name);
+    }
+
+    saveState();
+    closeModal("itemModal");
+    renderAll(true);
+  }
+
+  function openAddBrandModal() {
+    document.getElementById("brandIconInput").value = "📱";
+    document.getElementById("brandNameInput").value = "";
+    openModal("brandModal");
+  }
+
+  function saveBrandForm() {
+    const icon = document.getElementById("brandIconInput").value.trim() || "📱";
+    const name = document.getElementById("brandNameInput").value.trim();
+    if (!name) {
+      alert("Escribe el nombre de la marca.");
+      return;
+    }
+    const newId = "cat-" + Date.now();
+    appState.categories.push({ id: newId, name, icon, items: [] });
+    expandedCategories.add(newId);
+    saveState();
+    closeModal("brandModal");
+    renderAll(true);
+    showToast("🏷️ Marca creada: " + name);
+  }
+
+  function toggleCustomGreetingField() {
+    const isAuto = document.getElementById("storeAutoGreetingCheck").checked;
+    document.getElementById("customGreetingGroup").style.display = isAuto ? "none" : "block";
+  }
+
+  function toggleBajoPedidoField() {
+    const isShown = document.getElementById("storeShowBajoPedidoCheck").checked;
+    document.getElementById("bajoPedidoGroup").style.display = isShown ? "block" : "none";
+  }
+
+  function openStoreModal() {
+    const isAuto = appState.storeInfo.autoGreeting !== false;
+    const isBajo = appState.storeInfo.showBajoPedido !== false;
+    tempBajoPedidoText = appState.storeInfo.bajoPedidoText || "📦 Equipos disponibles bajo pedido (cancelan y en 2 horas ya están en la tienda) • Consultar disponibilidad del equipo";
+    tempFooterText = appState.storeInfo.footer || "";
+
+    document.getElementById("storeAutoGreetingCheck").checked = isAuto;
+    document.getElementById("storeShowDateTimeCheck").checked = appState.storeInfo.showDateTime !== false;
+    document.getElementById("storeShowBajoPedidoCheck").checked = isBajo;
+    document.getElementById("storeGreetingInput").value = appState.storeInfo.customGreeting || "";
+    document.getElementById("bajoPedidoPreviewLine").textContent = tempBajoPedidoText || "(Vacío - toca para escribir)";
+    document.getElementById("footerPreviewLine").textContent = tempFooterText || "(Vacío - toca para escribir)";
+    document.getElementById("storeTitleInput").value = appState.storeInfo.title || "";
+    document.getElementById("storeAddressInput").value = appState.storeInfo.address || "";
+    document.getElementById("storePhone1Input").value = appState.storeInfo.phone1 || "";
+    document.getElementById("storePhone2Input").value = appState.storeInfo.phone2 || "";
+    document.getElementById("storePhone3Input").value = appState.storeInfo.phone3 || "";
+    toggleCustomGreetingField();
+    toggleBajoPedidoField();
+    openModal("storeModal");
+  }
+
+  function saveStoreForm() {
+    appState.storeInfo.autoGreeting = document.getElementById("storeAutoGreetingCheck").checked;
+    appState.storeInfo.showDateTime = document.getElementById("storeShowDateTimeCheck").checked;
+    appState.storeInfo.showBajoPedido = document.getElementById("storeShowBajoPedidoCheck").checked;
+    appState.storeInfo.customGreeting = document.getElementById("storeGreetingInput").value.trim();
+    appState.storeInfo.bajoPedidoText = tempBajoPedidoText;
+    appState.storeInfo.footer = tempFooterText;
+    appState.storeInfo.title = document.getElementById("storeTitleInput").value.trim();
+    appState.storeInfo.address = document.getElementById("storeAddressInput").value.trim();
+    appState.storeInfo.phone1 = document.getElementById("storePhone1Input").value.trim();
+    appState.storeInfo.phone2 = document.getElementById("storePhone2Input").value.trim();
+    appState.storeInfo.phone3 = document.getElementById("storePhone3Input").value.trim();
+    saveState();
+    closeModal("storeModal");
+    renderAll(true);
+    showToast("✅ Datos de tienda guardados");
+  }
+
+  function openBackupModal() {
+    openModal("backupModal");
+  }
+
+  function exportBackupJSON() {
+    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Respaldo_Precios_" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackupJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      try {
+        const parsed = JSON.parse(evt.target.result);
+        if (parsed && Array.isArray(parsed.categories)) {
+          appState = parsed;
+          saveState();
+          syncControlsFromState();
+          renderAll(true);
+          closeModal("backupModal");
+          showToast("✅ Respaldo restaurado");
+        } else {
+          alert("Archivo no válido.");
+        }
+      } catch (err) {
+        alert("Error leyendo el respaldo.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ==================== WHATSAPP MESSAGE GENERATOR ==================== */
+  function buildWhatsAppMessage() {
+    const s = appState.storeInfo;
+    const cfg = appState.settings;
+    const lines = [];
+
+    const greetingText = (s.autoGreeting !== false)
+      ? getDynamicGreeting()
+      : (s.customGreeting ? s.customGreeting + " ✨" : "");
+
+    if (greetingText) lines.push(`*${greetingText}*`);
+
+    if (s.showDateTime !== false) {
+      const { dateStr, timeStr } = getFormattedPhoneDateTime();
+      lines.push(`📅 *Fecha:* ${dateStr}  •  🕒 *Hora:* ${timeStr}`);
+    }
+
+    if (s.title) lines.push(`🏪 *${s.title.toUpperCase()}*`);
+    if (s.address) lines.push(`📍 ${s.address}`);
+    if (s.phone1) lines.push(`☎️ ${s.phone1}`);
+    if (s.phone2) lines.push(`☎️ ${s.phone2}`);
+    if (s.phone3) lines.push(`☎️ ${s.phone3}`);
+
+    if (cfg.currencyMode !== "USD") {
+      lines.push(`💱 *Tasa del día:* $${Number(cfg.copRate).toLocaleString("es-CO")} COP`);
+    }
+    if (s.showBajoPedido !== false && s.bajoPedidoText) {
+      lines.push(`_${s.bajoPedidoText}_`);
+    }
+    lines.push("━━━━━━━━━━━━━━━━━━");
+
+    if (appState.categories.length === 0) {
+      lines.push("");
+      lines.push("_(Aún no hay equipos cargados en la lista)_");
+    }
+
+    appState.categories.forEach(cat => {
+      const visibleItems = cat.items.filter(item => {
+        if (item.visible === false) return false;
+        if (item.price === null && !cfg.includeAgotados) return false;
+        return true;
+      });
+
+      if (visibleItems.length === 0) return;
+
+      lines.push("");
+      lines.push(`${cat.icon} *'${cat.name.toUpperCase()}'* ${cat.icon}`);
+
+      visibleItems.forEach(item => {
+        const itemEmoji = cat.name.toLowerCase().includes("ups") ? "🔋" :
+                          cat.name.toLowerCase().includes("streaming") ? "📡" : "📱";
+
+        const trend = getPriceTrend(item);
+
+        if (item.price === null) {
+          const newAgotadoTag = item.isNew ? " *NUEVO EQUIPO* 🆕" : "";
+          lines.push(`${itemEmoji} ${item.name}.. *AGOTADO* ❌${newAgotadoTag}`);
+          return;
+        }
+
+        let trendSymbol = " --";
+        if (trend === "UP") {
+          trendSymbol = " " + getTrendEmoji("UP");
+          if (cfg.showDiff && item.prevPrice !== null) {
+            trendSymbol += ` (+$${+(item.price - item.prevPrice).toFixed(2)})`;
+          }
+        } else if (trend === "DOWN") {
+          trendSymbol = " " + getTrendEmoji("DOWN");
+          if (cfg.showDiff && item.prevPrice !== null) {
+            trendSymbol += ` (-$${+(item.prevPrice - item.price).toFixed(2)})`;
+          }
+        } else if (trend === "NEW") {
+          trendSymbol = " *NUEVO EQUIPO* 🆕";
+        }
+
+        const finalUsd = getFinalSaleUsd(item.price);
+        const usdFormatted = `${finalUsd.toLocaleString("en-US")}$`;
+        const copFormatted = `$${formatCOPFromFinalUsd(finalUsd)} COP`;
+
+        let priceText = "";
+        if (cfg.currencyMode === "USD") {
+          priceText = `*${usdFormatted}*`;
+        } else if (cfg.currencyMode === "COP") {
+          priceText = `*${copFormatted}*`;
+        } else {
+          priceText = `*${usdFormatted}* | ${copFormatted}`;
+        }
+
+        lines.push(`${itemEmoji} ${item.name}.. ${priceText}${trendSymbol}`);
+      });
+    });
+
+    if (s.footer) {
+      lines.push("");
+      lines.push("━━━━━━━━━━━━━━━━━━");
+      lines.push(s.footer);
+    }
+
+    return lines.join("\n");
+  }
+
+  function copyWhatsAppText() {
+    copyTextSilent(buildWhatsAppMessage(), "✅ ¡Lista copiada para WhatsApp!");
+  }
+
+  /* ==================== RENDERING ==================== */
+  function updateBusinessBanner() {
+    const s = appState.storeInfo || {};
+    document.getElementById("bizBannerName").textContent = s.title || "Listas de Precios TCL WhatsApp";
+
+    const addrEl = document.getElementById("bizBannerAddress");
+    addrEl.textContent = s.address ? `📍 ${s.address}` : "";
+    addrEl.style.display = s.address ? "flex" : "none";
+
+    const phones = [s.phone1, s.phone2, s.phone3].filter(Boolean);
+    const phEl = document.getElementById("bizBannerPhones");
+    phEl.textContent = phones.length > 0 ? `☎️ ${phones.join("  •  ")}` : "";
+    phEl.style.display = phones.length > 0 ? "block" : "none";
+  }
+
+  function renderAll(rebuildInventory = true) {
+    const owner = isOwnerMode();
+
+    updateBusinessBanner();
+
+    const currPanel = document.getElementById("currencyPanel");
+    const profitGroup = document.getElementById("profitGroupBox");
+    const vitrinaCard = document.getElementById("filter-VITRINA");
+    const statsGrid = document.getElementById("statsGrid");
+
+    if (owner) {
+      currPanel.classList.remove("client-mode-panel");
+      profitGroup.style.display = "flex";
+      vitrinaCard.style.display = "flex";
+      statsGrid.classList.remove("client-stats");
+    } else {
+      currPanel.classList.add("client-mode-panel");
+      profitGroup.style.display = "none";
+      vitrinaCard.style.display = "none";
+      statsGrid.classList.add("client-stats");
+    }
+
+    let total = 0, up = 0, down = 0, isNewCount = 0, agotados = 0, vitrinaCount = 0;
+    appState.categories.forEach(cat => {
+      cat.items.forEach(item => {
+        total++;
+        const tr = getPriceTrend(item);
+        if (owner && item.inVitrina) vitrinaCount++;
+        if (item.isNew) isNewCount++;
+        if (tr === "UP") up++;
+        else if (tr === "DOWN") down++;
+        else if (tr === "AGOTADO") agotados++;
+      });
+    });
+
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statVitrina").textContent = vitrinaCount;
+    document.getElementById("statUp").textContent = up;
+    document.getElementById("statDown").textContent = down;
+    document.getElementById("statNew").textContent = isNewCount;
+    document.getElementById("statAgotado").textContent = agotados;
+
+    // Top banner for newly added items
+    const newBannerEl = document.getElementById("newItemsBanner");
+    if (isNewCount > 0) {
+      document.getElementById("newItemsBannerText").textContent =
+        `🆕 ${isNewCount} equipo(s) nuevo(s) agregado(s) en la lista.`;
+      newBannerEl.classList.add("show");
+    } else {
+      newBannerEl.classList.remove("show");
+    }
+
+    // Top banner for vitrina price changes
+    const bannerEl = document.getElementById("vitrinaAlertBanner");
+    if (owner && lastVitrinaChangedItems.length > 0) {
+      document.getElementById("vitrinaAlertText").textContent =
+        `⚠️ ${lastVitrinaChangedItems.length} equipo(s) de tu VITRINA cambiaron de precio.`;
+      bannerEl.classList.add("show");
+    } else {
+      bannerEl.classList.remove("show");
+    }
+
+    const pillsEl = document.getElementById("categoryPills");
+    let pillsHtml = `<button class="cat-pill ${selectedCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL')">🌐 Todas (${appState.categories.length})</button>`;
+    appState.categories.forEach(cat => {
+      pillsHtml += `<button class="cat-pill ${selectedCategory === cat.id ? 'active' : ''}" onclick="selectCategory('${cat.id}')">${cat.icon} ${cat.name} (${cat.items.length})</button>`;
+    });
+    pillsEl.innerHTML = pillsHtml;
+
+    const profit = owner ? (Number(appState.settings.profitUsd) || 0) : 0;
+
+    if (rebuildInventory) {
+      const searchQ = document.getElementById("searchInput").value.trim().toLowerCase();
+      const invEl = document.getElementById("inventoryContainer");
+
+      if (appState.categories.length === 0) {
+        invEl.innerHTML = `
+          <div style="background:var(--bg-card); border:1px dashed var(--border-active); border-radius:14px; padding:26px 16px; text-align:center;">
+            <h3 style="font-size:1rem; margin-bottom:6px;">👋 Tu Lista está en Blanco</h3>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:14px;">Pega una lista existente con <strong>📋 Pegar Lista</strong> o crea tu primera marca arriba.</p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-inject" onclick="openInjectSheetModal()">📋 Pegar Lista</button>
+              <button class="btn btn-violet" onclick="openAddBrandModal()">🏷️ Crear Primera Marca</button>
+            </div>
+          </div>
+        `;
+      } else {
+        let html = "";
+        const forceExpand = Boolean(searchQ || statusFilter !== "ALL" || selectedCategory !== "ALL");
+
+        appState.categories.forEach(cat => {
+          if (selectedCategory !== "ALL" && selectedCategory !== cat.id) return;
+
+          const filteredItems = cat.items.filter(item => {
+            if (searchQ && !item.name.toLowerCase().includes(searchQ) && !cat.name.toLowerCase().includes(searchQ)) {
+              return false;
+            }
+            const tr = getPriceTrend(item);
+            if (statusFilter === "VITRINA" && (!owner || !item.inVitrina)) return false;
+            if (statusFilter === "UP" && tr !== "UP") return false;
+            if (statusFilter === "DOWN" && tr !== "DOWN") return false;
+            if (statusFilter === "NEW" && !item.isNew) return false;
+            if (statusFilter === "AGOTADO" && tr !== "AGOTADO") return false;
+            return true;
+          });
+
+          if (filteredItems.length === 0 && (searchQ || statusFilter !== "ALL")) return;
+
+          const isOpen = forceExpand || expandedCategories.has(cat.id);
+
+          html += `
+            <section class="category-section ${isOpen ? 'is-open' : ''}">
+              <div class="category-header" onclick="toggleCategoryAccordion('${cat.id}')">
+                <div class="cat-title-wrap">
+                  <span class="cat-chevron">▶</span>
+                  <span class="cat-icon">${cat.icon}</span>
+                  <div class="cat-name-block">
+                    <div class="cat-name-row">
+                      <span class="cat-name">${cat.name}</span>
+                      <span class="cat-count">${filteredItems.length}</span>
+                    </div>
+                    <span class="cat-hint">${isOpen ? 'Tocar para cerrar' : 'Tocar para abrir'}</span>
+                  </div>
+                </div>
+                <div class="cat-actions">
+                  <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); openAddItemModal('${cat.id}')">➕ Equipo</button>
+                  <button class="icon-btn" title="Eliminar marca" onclick="deleteBrand(event, '${cat.id}')">🗑️</button>
+                </div>
+              </div>
+              <div class="item-list">
+          `;
+
+          if (filteredItems.length === 0) {
+            html += `<div style="padding:14px; color:var(--text-muted); font-size:0.8rem;">No hay equipos en esta categoría todavía.</div>`;
+          } else {
+            filteredItems.forEach(item => {
+              const trend = getPriceTrend(item);
+              let trendBadge = "";
+              if (trend === "AGOTADO") {
+                trendBadge = `<span class="badge badge-agotado">❌ AGOTADO</span>`;
+              } else if (trend === "UP") {
+                const diff = +(item.price - item.prevPrice).toFixed(2);
+                trendBadge = `<span class="badge badge-up">${getTrendEmoji("UP")} SUBIÓ +$${diff} (Antes: $${item.prevPrice})</span>`;
+              } else if (trend === "DOWN") {
+                const diff = +(item.prevPrice - item.price).toFixed(2);
+                trendBadge = `<span class="badge badge-down">${getTrendEmoji("DOWN")} BAJÓ -$${diff} (Antes: $${item.prevPrice})</span>`;
+              }
+
+              const newBadge = item.isNew ? `<span class="badge badge-new">🆕 NUEVO EQUIPO</span>` : "";
+              const vitrinaBadge = (owner && item.inVitrina) ? `<span class="badge badge-vitrina">🏪 EN VITRINA</span>` : "";
+
+              const finalUsd = getFinalSaleUsd(item.price);
+              const copHtml = finalUsd !== null
+                ? `<div class="cop-tag" id="cop-${item.id}">${profit > 0 ? 'Venta: $' + finalUsd + ' • ' : ''}$${formatCOPFromFinalUsd(finalUsd)} COP</div>`
+                : `<div class="cop-tag agotado-tag" id="cop-${item.id}">AGOTADO</div>`;
+
+              const vitrinaBtnHtml = owner
+                ? `<button class="icon-btn ${item.inVitrina ? 'vitrina-active' : ''}" title="Marcar / Quitar En Vitrina" onclick="toggleVitrina('${cat.id}', '${item.id}')">🏪</button>`
+                : "";
+
+              const rowHighlightClass = (owner && item.inVitrina)
+                ? "vitrina-highlight"
+                : (item.isNew ? "new-highlight" : "");
+
+              html += `
+                <div class="item-row ${item.visible === false ? 'hidden-item' : ''} ${rowHighlightClass}">
+                  <div>
+                    <div class="item-name-line">
+                      <span class="item-name">${item.name}</span>
+                      ${vitrinaBadge}
+                      ${newBadge}
+                      ${trendBadge}
+                    </div>
+                    <div class="item-sub">
+                      <span>Base: ${item.prevPrice !== null ? '$' + item.prevPrice : 'Agotado'}</span>
+                      ${(trend === 'UP' || trend === 'DOWN' || item.isNew) ? `<a href="javascript:void(0)" style="color:var(--accent-cyan); text-decoration:none; font-weight:700;" onclick="clearItemArrow('${cat.id}', '${item.id}')">✔️ Fijar precio</a>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="item-controls-inline">
+                    <div class="price-box">
+                      <div class="usd-input-wrap">
+                        <span class="usd-prefix">$</span>
+                        <input
+                          type="number"
+                          class="price-input"
+                          inputmode="decimal"
+                          enterkeyhint="next"
+                          step="0.01"
+                          placeholder="---"
+                          value="${item.price !== null ? item.price : ''}"
+                          oninput="updateItemPrice('${cat.id}', '${item.id}', this.value)"
+                          onkeydown="handlePriceKeydown(event, this)"
+                          onblur="renderAll(true)"
+                        />
+                      </div>
+                      ${copHtml}
+                    </div>
+
+                    <div class="row-actions">
+                      ${vitrinaBtnHtml}
+                      <button class="icon-btn" title="${item.visible !== false ? 'Ocultar / Agotado' : 'Mostrar en WhatsApp'}" onclick="toggleVisibility('${cat.id}', '${item.id}')">
+                        ${item.visible !== false ? '👁️' : '🚫'}
+                      </button>
+                      <button class="icon-btn" title="Editar" onclick="openAddItemModal('${cat.id}', '${item.id}')">✏️</button>
+                      <button class="icon-btn" title="Eliminar" onclick="deleteItem('${cat.id}', '${item.id}')">🗑️</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            });
+          }
+
+          html += `</div></section>`;
+        });
+
+        invEl.innerHTML = html || `<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:0.84rem;">No se encontraron equipos con ese filtro.</div>`;
+      }
+    } else {
+      appState.categories.forEach(cat => {
+        cat.items.forEach(item => {
+          const copEl = document.getElementById("cop-" + item.id);
+          if (copEl) {
+            const finalUsd = getFinalSaleUsd(item.price);
+            if (finalUsd !== null) {
+              copEl.classList.remove("agotado-tag");
+              copEl.textContent = `${profit > 0 ? 'Venta: $' + finalUsd + ' • ' : ''}$${formatCOPFromFinalUsd(finalUsd)} COP`;
+            } else {
+              copEl.classList.add("agotado-tag");
+              copEl.textContent = "AGOTADO";
+            }
+          }
+        });
+      });
+    }
+
+    document.getElementById("whatsappPreviewText").textContent = buildWhatsAppMessage();
+  }
+
+  function syncControlsFromState() {
+    document.getElementById("copRateInput").value = appState.settings.copRate || 3500;
+    document.getElementById("profitUsdInput").value = appState.settings.profitUsd || 0;
+    document.getElementById("currencyModeSelect").value = appState.settings.currencyMode || "BOTH";
+    document.getElementById("arrowStyleSelect").value = appState.settings.arrowStyle || "TRIANGLE";
+    document.getElementById("showDiffCheck").checked = !!appState.settings.showDiff;
+    document.getElementById("includeAgotadosCheck").checked = appState.settings.includeAgotados !== false;
+  }
+
+  // Global Listeners
+  const copInput = document.getElementById("copRateInput");
+  copInput.addEventListener("input", (e) => {
+    const val = parseFloat(e.target.value);
+    if (!isNaN(val) && val > 0) {
+      appState.settings.copRate = val;
+      saveState();
+      renderAll(false);
+    }
+  });
+
+  copInput.addEventListener("blur", (e) => {
+    const val = parseFloat(e.target.value);
+    if (isNaN(val) || val <= 0) e.target.value = appState.settings.copRate || 3500;
+    saveState();
+    renderAll(false);
+  });
+
+  const profitInput = document.getElementById("profitUsdInput");
+  profitInput.addEventListener("input", (e) => {
+    const val = parseFloat(e.target.value);
+    appState.settings.profitUsd = (!isNaN(val) && val >= 0) ? val : 0;
+    saveState();
+    renderAll(false);
+  });
+
+  profitInput.addEventListener("blur", (e) => {
+    const val = parseFloat(e.target.value);
+    if (isNaN(val) || val < 0) {
+      appState.settings.profitUsd = 0;
+      e.target.value = 0;
+    }
+    saveState();
+    renderAll(false);
+  });
+
+  document.getElementById("currencyModeSelect").addEventListener("change", (e) => {
+    appState.settings.currencyMode = e.target.value;
+    saveState();
+    renderAll(false);
+  });
+
+  document.getElementById("arrowStyleSelect").addEventListener("change", (e) => {
+    appState.settings.arrowStyle = e.target.value;
+    saveState();
+    renderAll(true);
+  });
+
+  document.getElementById("showDiffCheck").addEventListener("change", (e) => {
+    appState.settings.showDiff = e.target.checked;
+    saveState();
+    renderAll(false);
+  });
+
+  document.getElementById("includeAgotadosCheck").addEventListener("change", (e) => {
+    appState.settings.includeAgotados = e.target.checked;
+    saveState();
+    renderAll(false);
+  });
+
+  // Boot & Auto-Restore Session
+  (async function boot() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("registro") === "1") {
+      toggleRegisterMode(true);
+      return;
+    }
+
+    try {
+      const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (savedSession && savedSession.role === "MASTER") {
+        currentRole = "MASTER";
+        await loadMasterInventoryFromCloud();
+        enterAppShell();
+      } else if (savedSession && savedSession.role === "CLIENT" && savedSession.clientKey) {
+        await loginAsClient(savedSession.clientKey);
+      }
+    } catch (e) {}
+
+    setInterval(() => {
+      if (currentRole) {
+        updateHeaderClock();
+        document.getElementById("whatsappPreviewText").textContent = buildWhatsAppMessage();
+      }
+    }, 30000);
+  })();
+</script>
+</body>
+</html>
+
