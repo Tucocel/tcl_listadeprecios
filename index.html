@@ -1796,7 +1796,7 @@
       <div style="min-width:0; width:100%;">
         <!-- Last Price Update Timestamp Banner -->
         <div class="last-update-strip" id="lastUpdateStrip">
-          <span>🕒 <strong>Última actualización de precios:</strong> <span id="lastUpdateText">Pendiente por registrar</span></span>
+          <span>🕒 <strong>Última lista montada:</strong> <span id="lastUpdateText">Pendiente por registrar</span></span>
           <span style="color:#6ee7b7; font-weight:700;" id="lastUpdateBadgeTag"></span>
         </div>
 
@@ -2905,7 +2905,8 @@
   function masterResetOwnToZero() {
     if (!confirm("⚠️ ¿Vaciar tu inventario Máster y dejarlo en cero?")) return;
     appState = getBlankClientState({ name: "TUCOCEL C.A." });
-    stampLastPriceUpdate();
+    
+    stampLastListMounted();
     selectedCategory = "ALL";
     statusFilter = "ALL";
     expandedCategories.clear();
@@ -2919,7 +2920,8 @@
   function masterRestoreDefaultList() {
     if (!confirm("¿Cargar la lista base completa con las 15 marcas en tu sesión Máster?")) return;
     appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-    stampLastPriceUpdate();
+    
+    stampLastListMounted();
     selectedCategory = "ALL";
     statusFilter = "ALL";
     expandedCategories.clear();
@@ -2939,19 +2941,20 @@
     document.getElementById("whatsappSection").scrollIntoView({ behavior: "smooth" });
   }
 
-  function stampLastPriceUpdate() {
+  function stampLastListMounted() {
     const now = new Date();
+    const daysEs = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+    const dayName = daysEs[now.getDay()];
     const dateStr = now.toLocaleDateString("es-VE", { day: "2-digit", month: "2-digit", year: "numeric" });
     const timeStr = now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit", hour12: true });
-    appState.settings.lastPriceUpdatedAt = `${dateStr} a las ${timeStr}`;
+    appState.settings.lastPriceUpdatedAt = `${dayName} ${dateStr} a las ${timeStr}`;
   }
 
   function formatLastUpdateDisplay() {
     if (appState.settings.lastPriceUpdatedAt) {
       return appState.settings.lastPriceUpdatedAt;
     }
-    const { dateStr, timeStr } = getFormattedPhoneDateTime();
-    return `${dateStr} • ${timeStr} (Lista inicial)`;
+    return "Aún no se ha montado ninguna lista";
   }
 
   function isSupplierViewActive() {
@@ -3274,7 +3277,8 @@
     if (parsedPhones[1] && !appState.storeInfo.phone2) appState.storeInfo.phone2 = parsedPhones[1];
     if (parsedPhones[2] && !appState.storeInfo.phone3) appState.storeInfo.phone3 = parsedPhones[2];
 
-    stampLastPriceUpdate();
+    
+    stampLastListMounted();
     selectedCategory = "ALL";
     statusFilter = "ALL";
     expandedCategories.clear();
@@ -3357,7 +3361,7 @@
 
     if (item.prevPrice === null && newPrice !== null) item.prevPrice = newPrice;
     item.price = newPrice;
-    stampLastPriceUpdate();
+    
     saveState();
     renderAll(false);
   }
@@ -3513,7 +3517,7 @@
       item.name = name;
       if (item.prevPrice === null && price !== null) item.prevPrice = price;
       item.price = price;
-      stampLastPriceUpdate();
+      
       if (isOwnerMode()) item.inVitrina = inVitrina;
       item.isNew = isNew;
       item.visible = visible;
