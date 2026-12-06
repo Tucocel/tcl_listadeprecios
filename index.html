@@ -621,6 +621,82 @@
     border-radius: 8px;
   }
 
+  .last-update-strip {
+    background: rgba(6, 182, 212, 0.09);
+    border: 1px solid rgba(6, 182, 212, 0.26);
+    border-radius: 10px;
+    padding: 7px 11px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: #bae6fd;
+  }
+
+  .last-update-strip strong {
+    color: #ffffff;
+  }
+
+  .view-switch-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 6px;
+    border-radius: 12px;
+  }
+
+  .view-switch-btn {
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .view-switch-btn.active-client {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  }
+
+  .view-switch-btn.active-supplier {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #111827;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+  }
+
+  .supplier-rate-strip {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 10px;
+    padding: 8px 11px;
+    margin-bottom: 10px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.74rem;
+    color: #fde68a;
+  }
+
+  .supplier-rate-strip.show {
+    display: flex;
+  }
+
   /* ==================== MAIN LAYOUT ==================== */
   .container {
     max-width: 1360px;
@@ -1718,6 +1794,31 @@
     <!-- MAIN CONTENT -->
     <main class="container">
       <div style="min-width:0; width:100%;">
+        <!-- Last Price Update Timestamp Banner -->
+        <div class="last-update-strip" id="lastUpdateStrip">
+          <span>🕒 <strong>Última actualización de precios:</strong> <span id="lastUpdateText">Pendiente por registrar</span></span>
+          <span style="color:#6ee7b7; font-weight:700;" id="lastUpdateBadgeTag"></span>
+        </div>
+
+        <!-- Master View Switcher: Mis Precios (Cliente) vs Precios Proveedor -->
+        <div class="view-switch-bar" id="viewSwitchBar" style="display:none;">
+          <button type="button" class="view-switch-btn active-client" id="btnViewClient" onclick="setMasterViewMode('CLIENT')">
+            🛍️ Mis Precios (Venta)
+          </button>
+          <button type="button" class="view-switch-btn" id="btnViewSupplier" onclick="setMasterViewMode('SUPPLIER')">
+            🏭 Precios Proveedor
+          </button>
+        </div>
+
+        <!-- Supplier COP Rate Input (Visible when viewing Supplier Prices) -->
+        <div class="supplier-rate-strip" id="supplierRateStrip">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span>🏭 <strong>Tasa que recibe el Proveedor:</strong></span>
+            <input type="number" id="supplierCopRateInput" class="rate-input" style="border-color:#f59e0b; color:#fde68a; width:82px;" step="any" min="1" placeholder="3500" />
+            <span>COP/$</span>
+          </div>
+          <span style="font-size:0.7rem; color:#fbbf24; font-weight:700;">Solo referencia interna</span>
+        </div>
         <!-- New Items Detected Banner -->
         <div class="new-items-banner" id="newItemsBanner">
           <span id="newItemsBannerText">🆕 Se detectaron equipos nuevos en la lista.</span>
@@ -2164,7 +2265,7 @@
   const DEVICE_UUID_KEY = "tcl_wa_device_uuid_v1";
   const SESSION_KEY = "tcl_wa_active_session_v1";
   const LOCAL_CACHE_PREFIX = "tcl_wa_cache_v1_";
-  const DEFAULT_DATA = {"storeInfo": {"autoGreeting": true, "customGreeting": "", "showDateTime": true, "title": "TUCOCEL C.A.", "address": "Av. Bolívar, entre calles 12 y 13, Cordero, Táchira", "phone1": "0412-6497153", "phone2": "0412-4274480", "phone3": "0414-7357549", "showBajoPedido": true, "bajoPedidoText": "📦 Equipos disponibles bajo pedido (cancelan y en 2 horas ya están en la tienda) • Consultar disponibilidad del equipo", "footer": "✨ Precios sujetos a cambio sin previo aviso 📲"}, "settings": {"copRate": 3500, "profitUsd": 0, "currencyMode": "BOTH", "arrowStyle": "TRIANGLE", "showDiff": false, "includeAgotados": true}, "categories": [{"id": "cat-tecno", "name": "TECNO", "icon": "⚪️", "items": [{"id": "t1", "name": "Camon 50pro 8/256", "price": 330, "prevPrice": 330, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t2", "name": "Pova 8pro 12/256", "price": 435, "prevPrice": 435, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t3", "name": "Tecno Spark 50 4/256", "price": 192, "prevPrice": 192, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t4", "name": "Spark Go3 4/64", "price": 118, "prevPrice": 118, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t5", "name": "Spark Go3 4/128", "price": 140, "prevPrice": 140, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-infinix", "name": "Infinix", "icon": "🔴", "items": [{"id": "i1", "name": "Smart 20 4/64GB", "price": 130, "prevPrice": 130, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i2", "name": "Smart 20 4/128GB", "price": 141, "prevPrice": 141, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i3", "name": "Smart 20e 4/64", "price": 118, "prevPrice": 118, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i4", "name": "Hot 60pro 8/256", "price": 245, "prevPrice": 245, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i5", "name": "Note 60 5G 8/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i6", "name": "Note 60 Pro 5G 8/256", "price": 385, "prevPrice": 385, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i7", "name": "Note 60pro Especial", "price": 420, "prevPrice": 420, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i8", "name": "Note 60pro (Cargador Magnético)", "price": 390, "prevPrice": 390, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i9", "name": "Hot 70 4/256", "price": 192, "prevPrice": 192, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i10", "name": "Hot 70pro+ 5G 8/256", "price": 320, "prevPrice": 320, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i11", "name": "GT50 Pro 12/256", "price": 525, "prevPrice": 525, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-redmi", "name": "Redmi", "icon": "💣", "items": [{"id": "r1", "name": "Redmi A7 3/64", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r2", "name": "Redmi A7 Pro 4/64", "price": 115, "prevPrice": 115, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r3", "name": "Redmi A7 Pro 4/128", "price": 125, "prevPrice": 125, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r4", "name": "Redmi 15C 4/128GB", "price": 139, "prevPrice": 139, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r5", "name": "Redmi 15C 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r6", "name": "Redmi 15C 8/256", "price": 172, "prevPrice": 172, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r7", "name": "Redmi 17 4/256", "price": 185, "prevPrice": 185, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r8", "name": "Redmi Note 15 8/256", "price": 230, "prevPrice": 230, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r9", "name": "Redmi Note 15 Pro 8/256", "price": 282, "prevPrice": 282, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r10", "name": "Redmi Note 15 Pro+ 256", "price": 358, "prevPrice": 358, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r11", "name": "Redmi Note 15 Pro+ 12/512", "price": 430, "prevPrice": 430, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r12", "name": "Redmi Note 17 6/256", "price": 212, "prevPrice": 212, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r13", "name": "Redmi Note 17 Pro 5G 6/256", "price": 315, "prevPrice": 315, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r14", "name": "Redmi Note 17 Pro Max 8/512", "price": 450, "prevPrice": 450, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r15", "name": "Poco C71 4/64", "price": 110, "prevPrice": 110, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r16", "name": "Poco C71 4/128", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r17", "name": "Poco C81 Pro 4/64", "price": 110, "prevPrice": 110, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r18", "name": "Poco X8 Pro 8/512", "price": 420, "prevPrice": 420, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r19", "name": "Poco X8 Pro Max 12/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-samsung", "name": "Samsung", "icon": "📍", "items": [{"id": "s1", "name": "Samsung A07 4/128", "price": 133, "prevPrice": 133, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s2", "name": "Samsung A16 4/128", "price": 150, "prevPrice": 150, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s3", "name": "Samsung A17 4/128", "price": 162, "prevPrice": 162, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s4", "name": "Samsung A17 4G 8/256", "price": 226, "prevPrice": 226, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s5", "name": "Samsung A26 8/256", "price": 295, "prevPrice": 295, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s6", "name": "Samsung A27 8/256", "price": 310, "prevPrice": 310, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s7", "name": "Samsung A37 8/256", "price": 330, "prevPrice": 330, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s8", "name": "Samsung A56 12/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s9", "name": "Samsung A57 8/256", "price": 460, "prevPrice": 460, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s10", "name": "Samsung A57 12/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-motorola", "name": "Motorola", "icon": "Ⓜ️", "items": [{"id": "m1", "name": "Moto G06 4/128", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m2", "name": "Moto G06 4/256", "price": 135, "prevPrice": 135, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m3", "name": "Moto G17 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m4", "name": "Moto G17 Power 8/256", "price": 245, "prevPrice": 245, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m5", "name": "Moto EDGE 60 12/512 SIM/eSIM", "price": 365, "prevPrice": 365, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m6", "name": "Moto G86 5G 8/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m7", "name": "Moto G86 Power 5G 8/256", "price": 278, "prevPrice": 278, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-honor", "name": "HONOR", "icon": "❗️", "items": [{"id": "h1", "name": "Honor T10 Choice 64GB", "price": 110, "prevPrice": 110, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h2", "name": "Honor T10 Choice 128GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h3", "name": "Honor X5d 4/256", "price": 200, "prevPrice": 200, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h4", "name": "Honor X5c Plus 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h5", "name": "Honor X6e 4/256", "price": 220, "prevPrice": 220, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h6", "name": "Honor X7e 6/256", "price": 280, "prevPrice": 280, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h7", "name": "Honor X7d 6/256", "price": 255, "prevPrice": 255, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h8", "name": "Honor X8d 8/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h9", "name": "Honor X8d 8/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h10", "name": "Honor Play 10 4/128", "price": 122, "prevPrice": 122, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h11", "name": "Honor Play 10 3/64", "price": 105, "prevPrice": 105, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h12", "name": "Honor Play 20a 4/64", "price": 130, "prevPrice": 130, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h13", "name": "Honor Play 20a 4/128", "price": 160, "prevPrice": 160, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h14", "name": "Honor Magic 8 Lite 8/256", "price": 355, "prevPrice": 355, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h15", "name": "Honor Magic 8 Lite 8/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h16", "name": "Honor 600 Elite 8/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-blu", "name": "BLU", "icon": "⭕️", "items": [{"id": "b1", "name": "BLU G45 128GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "b2", "name": "BLU K2 64GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-zte", "name": "ZTE", "icon": "〽️", "items": [{"id": "z1", "name": "ZTE A35E 2/64", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-oukitel", "name": "OUKITEL", "icon": "🫟", "items": [{"id": "o1", "name": "Oukitel G3 4/64GB", "price": 119, "prevPrice": 119, "isNew": false, "inVitrina": false, "visible": true}, {"id": "o2", "name": "Oukitel C68+ 4/128GB", "price": 139, "prevPrice": 139, "isNew": false, "inVitrina": false, "visible": true}, {"id": "o3", "name": "Oukitel C62 GT 4/128GB", "price": 135, "prevPrice": 135, "isNew": false, "inVitrina": false, "visible": true}, {"id": "o4", "name": "Oukitel C17+ 4/128GB", "price": 132, "prevPrice": 132, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-mhorse", "name": "MHORSE", "icon": "🔶", "items": [{"id": "mh1", "name": "Mhorse 18 Pro Max 12/128", "price": 115, "prevPrice": 115, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-alcatel", "name": "ALCATEL", "icon": "💠", "items": [{"id": "al1", "name": "Alcatel 3/64", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-tablet", "name": "TABLET", "icon": "🔰", "items": [{"id": "tb1", "name": "Redmi Pad 2 WiFi 4/128", "price": 195, "prevPrice": 195, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb2", "name": "Redmi Pad 2 WiFi 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb3", "name": "Redmi Pad 9.7 4/128 SIM", "price": 195, "prevPrice": 195, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb4", "name": "Redmi Pad 9.7 4/128 WiFi", "price": 175, "prevPrice": 175, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb5", "name": "Olax K11 64GB SIM", "price": 120, "prevPrice": 120, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb6", "name": "Tablet Kids Kronos 64GB", "price": 95, "prevPrice": 95, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb7", "name": "Tablet Kids Nice 32GB", "price": 75, "prevPrice": 75, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb8", "name": "Leader Kids Pro 4G 32GB", "price": 97, "prevPrice": 97, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb9", "name": "St CP31M-4T 4G Eva 128GB", "price": 135, "prevPrice": 135, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb10", "name": "CP31M-4T 4G 128GB", "price": 130, "prevPrice": 130, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb11", "name": "C31M + Teclado 128GB", "price": 140, "prevPrice": 140, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb12", "name": "Pad Mhorse 17 Pro 128GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb13", "name": "Smooth 4G 128GB", "price": 150, "prevPrice": 150, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-iphone", "name": "IPHONE", "icon": "✴️", "items": [{"id": "ip1", "name": "iPhone 17 Pro Max 256GB Nuevo", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "ip2", "name": "iPhone 18 Pro Max 256GB Nuevo", "price": 1680, "prevPrice": 1680, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-tv", "name": "TV & STREAMING", "icon": "📡", "items": [{"id": "tv1", "name": "Watch Onn HD con Magis TV", "price": 48, "prevPrice": 48, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tv2", "name": "Amazon Fire TV Stick", "price": 33, "prevPrice": 33, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tv3", "name": "Amazon Fire TV Stick 4K", "price": 38, "prevPrice": 38, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-ups", "name": "Mini UPS", "icon": "🔋", "items": [{"id": "u1", "name": "Olax 10.400mAh", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u2", "name": "Begprod 12.000mAh", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u3", "name": "Begprod 16.000mAh", "price": 45, "prevPrice": 45, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u4", "name": "Begprod 20.000mAh", "price": 55, "prevPrice": 55, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u5", "name": "WGP 10.400mAh", "price": 45, "prevPrice": 45, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u6", "name": "WGP 13.500mAh", "price": 45, "prevPrice": 45, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u7", "name": "TINVE 19.800mAh", "price": 58, "prevPrice": 58, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u8", "name": "Olax 20.000mAh", "price": 55, "prevPrice": 55, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u9", "name": "UPS 20.000mAh", "price": 50, "prevPrice": 50, "isNew": false, "inVitrina": false, "visible": true}]}]};
+  const DEFAULT_DATA = {"storeInfo": {"autoGreeting": true, "customGreeting": "", "showDateTime": true, "title": "TUCOCEL C.A.", "address": "Av. Bolívar, entre calles 12 y 13, Cordero, Táchira", "phone1": "0412-6497153", "phone2": "0412-4274480", "phone3": "0414-7357549", "showBajoPedido": true, "bajoPedidoText": "📦 Equipos disponibles bajo pedido (cancelan y en 2 horas ya están en la tienda) • Consultar disponibilidad del equipo", "footer": "✨ Precios sujetos a cambio sin previo aviso 📲"}, "settings": {"copRate": 3500, "supplierCopRate": 3500, "viewMode": "CLIENT", "profitUsd": 0, "currencyMode": "BOTH", "arrowStyle": "TRIANGLE", "showDiff": false, "includeAgotados": true, "lastPriceUpdatedAt": null}, "categories": [{"id": "cat-tecno", "name": "TECNO", "icon": "⚪️", "items": [{"id": "t1", "name": "Camon 50pro 8/256", "price": 330, "prevPrice": 330, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t2", "name": "Pova 8pro 12/256", "price": 435, "prevPrice": 435, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t3", "name": "Tecno Spark 50 4/256", "price": 192, "prevPrice": 192, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t4", "name": "Spark Go3 4/64", "price": 118, "prevPrice": 118, "isNew": false, "inVitrina": false, "visible": true}, {"id": "t5", "name": "Spark Go3 4/128", "price": 140, "prevPrice": 140, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-infinix", "name": "Infinix", "icon": "🔴", "items": [{"id": "i1", "name": "Smart 20 4/64GB", "price": 130, "prevPrice": 130, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i2", "name": "Smart 20 4/128GB", "price": 141, "prevPrice": 141, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i3", "name": "Smart 20e 4/64", "price": 118, "prevPrice": 118, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i4", "name": "Hot 60pro 8/256", "price": 245, "prevPrice": 245, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i5", "name": "Note 60 5G 8/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i6", "name": "Note 60 Pro 5G 8/256", "price": 385, "prevPrice": 385, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i7", "name": "Note 60pro Especial", "price": 420, "prevPrice": 420, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i8", "name": "Note 60pro (Cargador Magnético)", "price": 390, "prevPrice": 390, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i9", "name": "Hot 70 4/256", "price": 192, "prevPrice": 192, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i10", "name": "Hot 70pro+ 5G 8/256", "price": 320, "prevPrice": 320, "isNew": false, "inVitrina": false, "visible": true}, {"id": "i11", "name": "GT50 Pro 12/256", "price": 525, "prevPrice": 525, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-redmi", "name": "Redmi", "icon": "💣", "items": [{"id": "r1", "name": "Redmi A7 3/64", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r2", "name": "Redmi A7 Pro 4/64", "price": 115, "prevPrice": 115, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r3", "name": "Redmi A7 Pro 4/128", "price": 125, "prevPrice": 125, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r4", "name": "Redmi 15C 4/128GB", "price": 139, "prevPrice": 139, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r5", "name": "Redmi 15C 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r6", "name": "Redmi 15C 8/256", "price": 172, "prevPrice": 172, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r7", "name": "Redmi 17 4/256", "price": 185, "prevPrice": 185, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r8", "name": "Redmi Note 15 8/256", "price": 230, "prevPrice": 230, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r9", "name": "Redmi Note 15 Pro 8/256", "price": 282, "prevPrice": 282, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r10", "name": "Redmi Note 15 Pro+ 256", "price": 358, "prevPrice": 358, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r11", "name": "Redmi Note 15 Pro+ 12/512", "price": 430, "prevPrice": 430, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r12", "name": "Redmi Note 17 6/256", "price": 212, "prevPrice": 212, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r13", "name": "Redmi Note 17 Pro 5G 6/256", "price": 315, "prevPrice": 315, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r14", "name": "Redmi Note 17 Pro Max 8/512", "price": 450, "prevPrice": 450, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r15", "name": "Poco C71 4/64", "price": 110, "prevPrice": 110, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r16", "name": "Poco C71 4/128", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r17", "name": "Poco C81 Pro 4/64", "price": 110, "prevPrice": 110, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r18", "name": "Poco X8 Pro 8/512", "price": 420, "prevPrice": 420, "isNew": false, "inVitrina": false, "visible": true}, {"id": "r19", "name": "Poco X8 Pro Max 12/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-samsung", "name": "Samsung", "icon": "📍", "items": [{"id": "s1", "name": "Samsung A07 4/128", "price": 133, "prevPrice": 133, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s2", "name": "Samsung A16 4/128", "price": 150, "prevPrice": 150, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s3", "name": "Samsung A17 4/128", "price": 162, "prevPrice": 162, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s4", "name": "Samsung A17 4G 8/256", "price": 226, "prevPrice": 226, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s5", "name": "Samsung A26 8/256", "price": 295, "prevPrice": 295, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s6", "name": "Samsung A27 8/256", "price": 310, "prevPrice": 310, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s7", "name": "Samsung A37 8/256", "price": 330, "prevPrice": 330, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s8", "name": "Samsung A56 12/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s9", "name": "Samsung A57 8/256", "price": 460, "prevPrice": 460, "isNew": false, "inVitrina": false, "visible": true}, {"id": "s10", "name": "Samsung A57 12/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-motorola", "name": "Motorola", "icon": "Ⓜ️", "items": [{"id": "m1", "name": "Moto G06 4/128", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m2", "name": "Moto G06 4/256", "price": 135, "prevPrice": 135, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m3", "name": "Moto G17 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m4", "name": "Moto G17 Power 8/256", "price": 245, "prevPrice": 245, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m5", "name": "Moto EDGE 60 12/512 SIM/eSIM", "price": 365, "prevPrice": 365, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m6", "name": "Moto G86 5G 8/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "m7", "name": "Moto G86 Power 5G 8/256", "price": 278, "prevPrice": 278, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-honor", "name": "HONOR", "icon": "❗️", "items": [{"id": "h1", "name": "Honor T10 Choice 64GB", "price": 110, "prevPrice": 110, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h2", "name": "Honor T10 Choice 128GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h3", "name": "Honor X5d 4/256", "price": 200, "prevPrice": 200, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h4", "name": "Honor X5c Plus 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h5", "name": "Honor X6e 4/256", "price": 220, "prevPrice": 220, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h6", "name": "Honor X7e 6/256", "price": 280, "prevPrice": 280, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h7", "name": "Honor X7d 6/256", "price": 255, "prevPrice": 255, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h8", "name": "Honor X8d 8/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h9", "name": "Honor X8d 8/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h10", "name": "Honor Play 10 4/128", "price": 122, "prevPrice": 122, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h11", "name": "Honor Play 10 3/64", "price": 105, "prevPrice": 105, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h12", "name": "Honor Play 20a 4/64", "price": 130, "prevPrice": 130, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h13", "name": "Honor Play 20a 4/128", "price": 160, "prevPrice": 160, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h14", "name": "Honor Magic 8 Lite 8/256", "price": 355, "prevPrice": 355, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h15", "name": "Honor Magic 8 Lite 8/512", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "h16", "name": "Honor 600 Elite 8/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-blu", "name": "BLU", "icon": "⭕️", "items": [{"id": "b1", "name": "BLU G45 128GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "b2", "name": "BLU K2 64GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-zte", "name": "ZTE", "icon": "〽️", "items": [{"id": "z1", "name": "ZTE A35E 2/64", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-oukitel", "name": "OUKITEL", "icon": "🫟", "items": [{"id": "o1", "name": "Oukitel G3 4/64GB", "price": 119, "prevPrice": 119, "isNew": false, "inVitrina": false, "visible": true}, {"id": "o2", "name": "Oukitel C68+ 4/128GB", "price": 139, "prevPrice": 139, "isNew": false, "inVitrina": false, "visible": true}, {"id": "o3", "name": "Oukitel C62 GT 4/128GB", "price": 135, "prevPrice": 135, "isNew": false, "inVitrina": false, "visible": true}, {"id": "o4", "name": "Oukitel C17+ 4/128GB", "price": 132, "prevPrice": 132, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-mhorse", "name": "MHORSE", "icon": "🔶", "items": [{"id": "mh1", "name": "Mhorse 18 Pro Max 12/128", "price": 115, "prevPrice": 115, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-alcatel", "name": "ALCATEL", "icon": "💠", "items": [{"id": "al1", "name": "Alcatel 3/64", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-tablet", "name": "TABLET", "icon": "🔰", "items": [{"id": "tb1", "name": "Redmi Pad 2 WiFi 4/128", "price": 195, "prevPrice": 195, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb2", "name": "Redmi Pad 2 WiFi 4/256", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb3", "name": "Redmi Pad 9.7 4/128 SIM", "price": 195, "prevPrice": 195, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb4", "name": "Redmi Pad 9.7 4/128 WiFi", "price": 175, "prevPrice": 175, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb5", "name": "Olax K11 64GB SIM", "price": 120, "prevPrice": 120, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb6", "name": "Tablet Kids Kronos 64GB", "price": 95, "prevPrice": 95, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb7", "name": "Tablet Kids Nice 32GB", "price": 75, "prevPrice": 75, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb8", "name": "Leader Kids Pro 4G 32GB", "price": 97, "prevPrice": 97, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb9", "name": "St CP31M-4T 4G Eva 128GB", "price": 135, "prevPrice": 135, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb10", "name": "CP31M-4T 4G 128GB", "price": 130, "prevPrice": 130, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb11", "name": "C31M + Teclado 128GB", "price": 140, "prevPrice": 140, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb12", "name": "Pad Mhorse 17 Pro 128GB", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tb13", "name": "Smooth 4G 128GB", "price": 150, "prevPrice": 150, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-iphone", "name": "IPHONE", "icon": "✴️", "items": [{"id": "ip1", "name": "iPhone 17 Pro Max 256GB Nuevo", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "ip2", "name": "iPhone 18 Pro Max 256GB Nuevo", "price": 1680, "prevPrice": 1680, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-tv", "name": "TV & STREAMING", "icon": "📡", "items": [{"id": "tv1", "name": "Watch Onn HD con Magis TV", "price": 48, "prevPrice": 48, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tv2", "name": "Amazon Fire TV Stick", "price": 33, "prevPrice": 33, "isNew": false, "inVitrina": false, "visible": true}, {"id": "tv3", "name": "Amazon Fire TV Stick 4K", "price": 38, "prevPrice": 38, "isNew": false, "inVitrina": false, "visible": true}]}, {"id": "cat-ups", "name": "Mini UPS", "icon": "🔋", "items": [{"id": "u1", "name": "Olax 10.400mAh", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u2", "name": "Begprod 12.000mAh", "price": null, "prevPrice": null, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u3", "name": "Begprod 16.000mAh", "price": 45, "prevPrice": 45, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u4", "name": "Begprod 20.000mAh", "price": 55, "prevPrice": 55, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u5", "name": "WGP 10.400mAh", "price": 45, "prevPrice": 45, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u6", "name": "WGP 13.500mAh", "price": 45, "prevPrice": 45, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u7", "name": "TINVE 19.800mAh", "price": 58, "prevPrice": 58, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u8", "name": "Olax 20.000mAh", "price": 55, "prevPrice": 55, "isNew": false, "inVitrina": false, "visible": true}, {"id": "u9", "name": "UPS 20.000mAh", "price": 50, "prevPrice": 50, "isNew": false, "inVitrina": false, "visible": true}]}]};
 
   let currentRole = null;
   let currentClientKey = null;
@@ -2492,7 +2593,7 @@
         footer: "✨ Precios sujetos a cambio sin previo aviso 📲"
       },
       settings: {
-        copRate: 3500,
+        copRate: 3500, supplierCopRate: 3500, viewMode: "CLIENT",
         profitUsd: 0,
         currencyMode: "BOTH",
         arrowStyle: "TRIANGLE",
@@ -2804,6 +2905,7 @@
   function masterResetOwnToZero() {
     if (!confirm("⚠️ ¿Vaciar tu inventario Máster y dejarlo en cero?")) return;
     appState = getBlankClientState({ name: "TUCOCEL C.A." });
+    stampLastPriceUpdate();
     selectedCategory = "ALL";
     statusFilter = "ALL";
     expandedCategories.clear();
@@ -2817,6 +2919,7 @@
   function masterRestoreDefaultList() {
     if (!confirm("¿Cargar la lista base completa con las 15 marcas en tu sesión Máster?")) return;
     appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    stampLastPriceUpdate();
     selectedCategory = "ALL";
     statusFilter = "ALL";
     expandedCategories.clear();
@@ -2836,15 +2939,46 @@
     document.getElementById("whatsappSection").scrollIntoView({ behavior: "smooth" });
   }
 
+  function stampLastPriceUpdate() {
+    const now = new Date();
+    const dateStr = now.toLocaleDateString("es-VE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const timeStr = now.toLocaleTimeString("es-VE", { hour: "2-digit", minute: "2-digit", hour12: true });
+    appState.settings.lastPriceUpdatedAt = `${dateStr} a las ${timeStr}`;
+  }
+
+  function formatLastUpdateDisplay() {
+    if (appState.settings.lastPriceUpdatedAt) {
+      return appState.settings.lastPriceUpdatedAt;
+    }
+    const { dateStr, timeStr } = getFormattedPhoneDateTime();
+    return `${dateStr} • ${timeStr} (Lista inicial)`;
+  }
+
+  function isSupplierViewActive() {
+    return isOwnerMode() && appState.settings.viewMode === "SUPPLIER";
+  }
+
+  function setMasterViewMode(mode) {
+    if (!isOwnerMode()) return;
+    appState.settings.viewMode = (mode === "SUPPLIER") ? "SUPPLIER" : "CLIENT";
+    saveState();
+    renderAll(true);
+  }
+
   function getFinalSaleUsd(baseUsd) {
     if (baseUsd === null || baseUsd === undefined || isNaN(baseUsd)) return null;
+    if (isSupplierViewActive()) {
+      return +Number(baseUsd).toFixed(2);
+    }
     const profit = isOwnerMode() ? (Number(appState.settings.profitUsd) || 0) : 0;
     return +(baseUsd + profit).toFixed(2);
   }
 
   function formatCOPFromFinalUsd(finalUsd) {
     if (finalUsd === null || finalUsd === undefined || isNaN(finalUsd)) return null;
-    const rate = Number(appState.settings.copRate) || 3500;
+    const rate = isSupplierViewActive()
+      ? (Number(appState.settings.supplierCopRate) || Number(appState.settings.copRate) || 3500)
+      : (Number(appState.settings.copRate) || 3500);
     return Math.round(finalUsd * rate).toLocaleString("es-CO");
   }
 
@@ -3140,6 +3274,7 @@
     if (parsedPhones[1] && !appState.storeInfo.phone2) appState.storeInfo.phone2 = parsedPhones[1];
     if (parsedPhones[2] && !appState.storeInfo.phone3) appState.storeInfo.phone3 = parsedPhones[2];
 
+    stampLastPriceUpdate();
     selectedCategory = "ALL";
     statusFilter = "ALL";
     expandedCategories.clear();
@@ -3222,6 +3357,7 @@
 
     if (item.prevPrice === null && newPrice !== null) item.prevPrice = newPrice;
     item.price = newPrice;
+    stampLastPriceUpdate();
     saveState();
     renderAll(false);
   }
@@ -3377,6 +3513,7 @@
       item.name = name;
       if (item.prevPrice === null && price !== null) item.prevPrice = price;
       item.price = price;
+      stampLastPriceUpdate();
       if (isOwnerMode()) item.inVitrina = inVitrina;
       item.isNew = isNew;
       item.visible = visible;
@@ -3540,7 +3677,9 @@
     if (s.phone3) lines.push(`☎️ ${s.phone3}`);
 
     if (cfg.currencyMode !== "USD") {
-      lines.push(`💱 *Tasa del día:* $${Number(cfg.copRate).toLocaleString("es-CO")} COP`);
+      const activeRate = isSupplierViewActive() ? (Number(cfg.supplierCopRate) || Number(cfg.copRate) || 3500) : (Number(cfg.copRate) || 3500);
+      const ratePrefix = isSupplierViewActive() ? "🏭 *Tasa Proveedor:*" : "💱 *Tasa del día:*";
+      lines.push(`${ratePrefix} $${activeRate.toLocaleString("es-CO")} COP`);
     }
     if (s.showBajoPedido !== false && s.bajoPedidoText) {
       lines.push(`_${s.bajoPedidoText}_`);
@@ -3641,17 +3780,36 @@
 
     updateBusinessBanner();
 
+    document.getElementById("lastUpdateText").textContent = formatLastUpdateDisplay();
+
+    const viewSwitchBar = document.getElementById("viewSwitchBar");
+    const supplierRateStrip = document.getElementById("supplierRateStrip");
+    const btnViewClient = document.getElementById("btnViewClient");
+    const btnViewSupplier = document.getElementById("btnViewSupplier");
+    const badgeTagEl = document.getElementById("lastUpdateBadgeTag");
+
     const currPanel = document.getElementById("currencyPanel");
     const profitGroup = document.getElementById("profitGroupBox");
     const vitrinaCard = document.getElementById("filter-VITRINA");
     const statsGrid = document.getElementById("statsGrid");
 
     if (owner) {
+      viewSwitchBar.style.display = "grid";
+      const supMode = isSupplierViewActive();
+      btnViewClient.classList.toggle("active-client", !supMode);
+      btnViewSupplier.classList.toggle("active-supplier", supMode);
+      supplierRateStrip.classList.toggle("show", supMode);
+      badgeTagEl.textContent = supMode ? "🏭 Viendo Proveedor" : "🛍️ Vista Cliente";
+
       currPanel.classList.remove("client-mode-panel");
-      profitGroup.style.display = "flex";
+      profitGroup.style.display = supMode ? "none" : "flex";
       vitrinaCard.style.display = "flex";
       statsGrid.classList.remove("client-stats");
     } else {
+      viewSwitchBar.style.display = "none";
+      supplierRateStrip.classList.remove("show");
+      badgeTagEl.textContent = "";
+
       currPanel.classList.add("client-mode-panel");
       profitGroup.style.display = "none";
       vitrinaCard.style.display = "none";
@@ -3705,7 +3863,7 @@
     });
     pillsEl.innerHTML = pillsHtml;
 
-    const profit = owner ? (Number(appState.settings.profitUsd) || 0) : 0;
+    const profit = (owner && !isSupplierViewActive()) ? (Number(appState.settings.profitUsd) || 0) : 0;
 
     if (rebuildInventory) {
       const searchQ = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -3877,11 +4035,30 @@
 
   function syncControlsFromState() {
     document.getElementById("copRateInput").value = appState.settings.copRate || 3500;
+    document.getElementById("supplierCopRateInput").value = appState.settings.supplierCopRate || appState.settings.copRate || 3500;
     document.getElementById("profitUsdInput").value = appState.settings.profitUsd || 0;
     document.getElementById("currencyModeSelect").value = appState.settings.currencyMode || "BOTH";
     document.getElementById("arrowStyleSelect").value = appState.settings.arrowStyle || "TRIANGLE";
     document.getElementById("showDiffCheck").checked = !!appState.settings.showDiff;
     document.getElementById("includeAgotadosCheck").checked = appState.settings.includeAgotados !== false;
+  }
+
+  const supCopInput = document.getElementById("supplierCopRateInput");
+  if (supCopInput) {
+    supCopInput.addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      if (!isNaN(val) && val > 0) {
+        appState.settings.supplierCopRate = val;
+        saveState();
+        renderAll(false);
+      }
+    });
+    supCopInput.addEventListener("blur", (e) => {
+      const val = parseFloat(e.target.value);
+      if (isNaN(val) || val <= 0) e.target.value = appState.settings.supplierCopRate || appState.settings.copRate || 3500;
+      saveState();
+      renderAll(false);
+    });
   }
 
   // Global Listeners
@@ -3973,4 +4150,3 @@
 </script>
 </body>
 </html>
-
